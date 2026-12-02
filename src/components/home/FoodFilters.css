@@ -1,0 +1,47 @@
+.food-filters {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 30px auto;
+  max-width: 900px;
+}
+
+.filter-btn {
+  padding: 11px 24px;
+  border: 1px solid #eeeeee;
+  border-radius: 30px;
+  background-color: #ffffff;
+  color: #555555;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background-color: #fff0e6;
+  color: #e87532;
+  border-color: #e87532;
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background-color: #e87532;
+  color: #ffffff;
+  border-color: #e87532;
+  box-shadow: 0 5px 12px rgba(232, 117, 50, 0.2);
+}
+
+@media (max-width: 600px) {
+  .food-filters {
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .filter-btn {
+    padding: 9px 17px;
+    font-size: 13px;
+  }
+}

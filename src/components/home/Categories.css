@@ -1,0 +1,251 @@
+
+.categories-section {
+  padding: 90px 8%;
+  background: #ffffff;
+}
+
+.categories-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 50px;
+}
+
+.categories-tag {
+  display: inline-block;
+  color: #e87532;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 13px;
+}
+
+.categories-heading h2 {
+  font-size: clamp(28px, 3.5vw, 39px);
+  color: #252525;
+  font-weight: 800;
+  margin-bottom: 14px;
+  letter-spacing: -1px;
+}
+
+.categories-heading h2 span {
+  color: #e87532;
+}
+
+.categories-heading p {
+  color: #888;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.categories-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.category-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 5px 20px #0000000d;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 35px #0000001a;
+}
+
+.category-card:focus-visible {
+  outline: 3px solid #e87532;
+  outline-offset: 4px;
+}
+
+.category-image-wrapper {
+  height: 235px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #fff0e5;
+}
+
+.category-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.category-card:hover .category-image {
+  transform: scale(1.1);
+}
+
+.category-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    #17110de8 0%,
+    #17110d65 40%,
+    transparent 100%
+  );
+}
+
+.category-content {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  z-index: 1;
+}
+
+.category-content h3 {
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.category-content p {
+  color: #ffffffc9;
+  font-size: 13px;
+}
+
+.category-arrow {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: #ffffffed;
+  color: #e87532;
+  border-radius: 50%;
+  font-size: 19px;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.category-card:hover .category-arrow {
+  background: #e87532;
+  color: white;
+  transform: rotate(45deg);
+}
+
+.categories-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 42px;
+  flex-wrap: wrap;
+}
+
+.categories-bottom > span {
+  color: #777;
+  font-size: 14px;
+}
+
+.categories-bottom button {
+  background: transparent;
+  border: none;
+  color: #e87532;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.categories-bottom button:hover {
+  color: #c9571b;
+}
+
+.categories-bottom button span {
+  margin-left: 7px;
+  font-size: 18px;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .categories-section {
+    padding: 70px 5%;
+  }
+
+  .categories-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .category-image-wrapper {
+    height: 220px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .categories-section {
+    padding: 55px 20px;
+  }
+
+  .categories-heading {
+    margin-bottom: 30px;
+  }
+
+  .categories-heading h2 {
+    font-size: 27px;
+  }
+
+  .categories-heading p {
+    font-size: 13px;
+  }
+
+  .categories-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .category-image-wrapper {
+    height: 165px;
+  }
+
+  .category-content {
+    left: 12px;
+    bottom: 13px;
+  }
+
+  .category-content h3 {
+    font-size: 17px;
+  }
+
+  .category-content p {
+    font-size: 10px;
+  }
+
+  .category-arrow {
+    width: 29px;
+    height: 29px;
+    top: 10px;
+    right: 10px;
+    font-size: 15px;
+  }
+
+  .categories-bottom {
+    margin-top: 30px;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-image,
+  .category-arrow {
+    transition: none;
+  }
+}

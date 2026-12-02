@@ -1,0 +1,193 @@
+
+import "./CheckoutPage.css";
+import { Link, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { useCounterOrder } from "../context/TableOrderContext";
+import { useCart } from "../context/CartContext";
+import { useBackend } from "../context/BackendContext";
+import { supabase } from "../services/supabase";
+
+function CheckoutPage() {
+  const navigate = useNavigate();
+  const { counter } = useCounterOrder();
+
+  const { cartItems, clearCart } = useCart();
+
+  const { menuState, refreshMenu, session } = useBackend();
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  const [pickupName, setPickupName] = useState("");
+  const [scheduled, setScheduled] = useState(false);
+  const [pickupTime, setPickupTime] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const inFlight = useRef(false);
+  const latestCartItems = cartItems;
+
+  const hasUnavailableItems = latestCartItems.some(
+    (item) => !item.food.isAvailable
+  );
+
+  const cartTotal = latestCartItems.reduce(
+    (total, item) => total + item.food.price * item.quantity,
+    0
+  );
+
+  const handlePlaceOrder = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (hasUnavailableItems) {
+      setOrderError("Some items in your cart are out of stock. Remove them before placing your order.");
+      return;
+    }
+
+    if (inFlight.current || menuState !== "ready") return;
+    const pickupDate = !counter && scheduled ? new Date(pickupTime + ":00+05:30") : null;
+    if (!counter && pickupName.trim().length < 2) {
+      setOrderError("Enter the name for pickup.");
+      return;
+    }
+    if (pickupDate && !(pickupDate.getTime() > Date.now() && pickupDate.getTime() <= Date.now() + 86_400_000)) {
+      setOrderError("Choose a pickup time within the next 24 hours.");
+      return;
+    }
+
+    inFlight.current = true;
+    setSubmitting(true);
+    setOrderError("");
+    try {
+      const cart = {
+        p_instructions: specialInstructions,
+        p_items: cartItems.map(({ food, quantity }) => ({ dish_id: food.id, quantity }))
+          .sort((a, b) => a.dish_id - b.dish_id),
+        p_expected_total: Math.round(cartTotal * 100) / 100,
+      };
+      const payload = {
+        ...cart, p_counter: counter, p_name: pickupName.trim(), p_pickup_at: pickupDate?.toISOString() ?? null,
+      };
+      const storageKey = counter ? "servezy-counter-request:" + session?.user.id : "servezy-takeaway-bill-request";
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload)));
+      const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const previous = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
+      const requestId: string = previous?.fingerprint === fingerprint ? previous.id : crypto.randomUUID();
+      sessionStorage.setItem(storageKey, JSON.stringify({ id: requestId, fingerprint }));
+      const { data: bill, error } = await supabase.rpc("servezy_place_pickup_with_bill", {
+        ...payload, p_request_id: requestId,
+      });
+      if (error) throw error;
+      if (!bill?.id) throw new Error("Could not load the order bill. Try again.");
+      sessionStorage.removeItem(storageKey);
+      clearCart();
+      const { trackingToken, ...publicBill } = bill;
+      navigate(trackingToken ? "/order-success#track=" + trackingToken : "/order-success", { replace: true, state: { bill: publicBill } });
+    } catch (error) {
+      const message = error && typeof error === "object" && "message" in error ? String(error.message) : "Your order could not be placed.";
+      setOrderError(message);
+      void refreshMenu();
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+    }
+  };
+
+  if (cartItems.length === 0) {
+    return (
+      <main className="checkout-page">
+        <h2>Your Cart is Empty!</h2>
+        <p>Please add some food before proceeding to checkout.</p>
+
+        <button onClick={() => navigate("/menu")}>
+          Back to Menu
+        </button>
+      </main>
+    );
+  }
+
+  return (
+    <main className="checkout-page">
+      <header className="checkout-heading pickup-checkout-heading">
+        <Link className="pickup-menu-button" to="/menu"><span aria-hidden="true">←</span> Back to Menu</Link>
+        <h1>Checkout</h1>
+        <p>{counter ? "Collect your order at the counter." : "Choose when to collect your order."}</p>
+      </header>
+
+      <div className="checkout-container">
+        <section className="checkout-form">
+          <h2>{counter ? "Counter pickup" : "Takeaway"}</h2>
+
+          {hasUnavailableItems && (
+            <p className="checkout-stock-warning">
+              Some items are out of stock. Please remove them from your cart before placing the order.
+            </p>
+          )}
+
+          {counter && <p className="pickup-checkout-note">Show the order reference on your bill when you collect.</p>}
+          <form onSubmit={handlePlaceOrder}>
+            {!counter && <>
+              <label htmlFor="pickup-name">Name for pickup</label>
+              <input id="pickup-name" autoComplete="name" required maxLength={100} value={pickupName} onChange={(event) => setPickupName(event.target.value)} />
+              <label htmlFor="pickup-option">Pickup time (IST)</label>
+              <select id="pickup-option" value={scheduled ? "scheduled" : "asap"} onChange={(event) => setScheduled(event.target.value === "scheduled")}>
+                <option value="asap">As soon as ready</option>
+                <option value="scheduled">Choose a pickup time</option>
+              </select>
+              {scheduled && <>
+                <label htmlFor="pickup-time">Pickup date and time (IST)</label>
+                <input id="pickup-time" type="datetime-local" required value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} />
+              </>}
+            </>}
+            <label htmlFor="checkout-instructions">Special Instructions <span className="checkout-optional">(optional)</span></label>
+            <textarea
+              id="checkout-instructions"
+              maxLength={500}
+              placeholder="For example, no onions"
+              value={specialInstructions}
+              onChange={(e) => setSpecialInstructions(e.target.value)}
+            />
+
+            <div className="checkout-payment">
+              <span>Payment method</span>
+              <strong>Pay at Counter</strong>
+              <p>Pay at the restaurant counter using your order reference.</p>
+            </div>
+
+            {orderError && <p className="checkout-notice checkout-notice-error" role="alert">{orderError}</p>}
+            {menuState === "error" && <div className="checkout-notice checkout-notice-error" role="alert">
+              Menu could not be loaded. <button className="checkout-retry" type="button" onClick={() => void refreshMenu()}>Retry</button>
+            </div>}
+            <button type="submit" disabled={hasUnavailableItems || submitting || menuState !== "ready"}>
+              {hasUnavailableItems ? "Items Out of Stock" : submitting ? "Placing Order…" : counter ? "Place Counter Order" : "Place Takeaway Order"}
+            </button>
+          </form>
+        </section>
+
+        <section className="order-summary">
+          <h2>Order Summary</h2>
+
+          {latestCartItems.map((item) => (
+            <div className="checkout-item" key={item.food.id}>
+              <div>
+                <h4>{item.food.name}</h4>
+                <p>Quantity: {item.quantity}</p>
+
+                {!item.food.isAvailable && (
+                  <span className="checkout-out-of-stock">
+                    Out of Stock
+                  </span>
+                )}
+              </div>
+
+              <h4>₹{item.food.price * item.quantity}</h4>
+            </div>
+          ))}
+
+          <div className="checkout-total">
+            <h3>Total Amount</h3>
+            <h3>₹{cartTotal}</h3>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+export default CheckoutPage;

@@ -1,0 +1,233 @@
+
+.testimonials-section {
+  padding: 100px 60px;
+  background: #fff8f1;
+  overflow: hidden;
+}
+
+/* HEADING */
+
+.testimonials-heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 55px;
+}
+
+.testimonials-tag {
+  display: inline-block;
+  color: #e87532;
+  background: #ffeadb;
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.testimonials-heading h2 {
+  color: #252525;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 20px 0 14px;
+}
+
+.testimonials-heading h2 span {
+  color: #e87532;
+}
+
+.testimonials-heading p {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* REVIEW CARDS */
+
+.testimonials-container {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.review-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #ffeadb;
+  border-radius: 20px;
+  padding: 30px 27px;
+  transition: all 0.35s ease;
+  overflow: hidden;
+}
+
+.review-card:hover {
+  transform: translateY(-9px);
+  border-color: #f4c3a1;
+  box-shadow: 0 18px 40px rgba(100, 55, 25, 0.10);
+}
+
+/* STARS AND QUOTE */
+
+.review-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.review-stars {
+  color: #f5a623;
+  font-size: 19px;
+  letter-spacing: 3px;
+}
+
+.review-quote {
+  color: #ffe1cb;
+  font-family: Georgia, serif;
+  font-size: 75px;
+  font-weight: bold;
+  line-height: 0.7;
+}
+
+/* MESSAGE */
+
+.review-message {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 108px;
+}
+
+/* DIVIDER */
+
+.review-divider {
+  height: 1px;
+  background: #f1e8e1;
+  margin: 22px 0;
+}
+
+/* CUSTOMER DETAILS */
+
+.review-customer {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.customer-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: #ffeadb;
+  color: #e87532;
+  border: 2px solid #ffddc4;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.customer-info {
+  flex: 1;
+}
+
+.customer-info h3 {
+  color: #252525;
+  font-size: 15px;
+  font-weight: 750;
+  margin-bottom: 5px;
+}
+
+.customer-info span {
+  color: #888;
+  font-size: 12px;
+}
+
+.verified-customer {
+  width: 23px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf7ed;
+  color: #29934b;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* BOTTOM TEXT */
+
+.testimonials-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 42px;
+  color: #777;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.testimonials-bottom span {
+  font-size: 17px;
+}
+
+/* TABLET */
+
+@media (max-width: 992px) {
+  .testimonials-section {
+    padding: 75px 35px;
+  }
+
+  .testimonials-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .testimonials-heading h2 {
+    font-size: 35px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .testimonials-section {
+    padding: 60px 20px;
+  }
+
+  .testimonials-heading {
+    margin-bottom: 35px;
+  }
+
+  .testimonials-heading h2 {
+    font-size: 29px;
+  }
+
+  .testimonials-heading p {
+    font-size: 14px;
+  }
+
+  .testimonials-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .review-card {
+    padding: 25px 22px;
+  }
+
+  .review-message {
+    min-height: auto;
+  }
+
+  .testimonials-bottom {
+    text-align: center;
+    font-size: 12px;
+  }
+}

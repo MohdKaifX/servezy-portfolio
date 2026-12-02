@@ -1,0 +1,130 @@
+.table-order-banner {
+  background: #fff4e5;
+  border-bottom: 1px solid #f0d8b9;
+  color: #592d16;
+}
+
+.table-order-inner {
+  max-width: 1180px;
+  min-height: 56px;
+  margin: auto;
+  padding: .45rem clamp(1rem, 4vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.table-order-message { display: flex; align-items: center; gap: .55rem; font-weight: 700; overflow-wrap: anywhere; }
+.table-order-dot { width: .6rem; height: .6rem; flex: 0 0 auto; border-radius: 50%; background: #b9511e; }
+.table-order-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.table-order-actions button {
+  min-height: 40px;
+  padding: .35rem .75rem;
+  border: 1px solid #d8b89d;
+  border-radius: .55rem;
+  background: #fffaf3;
+  color: inherit;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.table-order-actions button:hover { background: #fff; border-color: #a25c32; }
+
+.table-checkout-location {
+  display: grid;
+  gap: .25rem;
+  margin: 0 0 1.3rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #f0d8b9;
+  border-radius: 1rem;
+  background: #fff7eb;
+  color: #592d16;
+}
+.table-checkout-location strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.table-checkout-location span { font-size: .9rem; }
+
+.table-admin { display: grid; gap: 1rem; }
+.table-admin h2, .table-admin h3, .table-admin p { margin: 0; }
+.table-admin-heading { display: grid; gap: .4rem; }
+.table-admin-heading p { color: #65564d; }
+.table-admin-create { margin: 0; }
+.table-admin-layout { display: grid; gap: 1rem; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+.table-admin-list { display: grid; gap: .65rem; }
+.table-admin-row { display: grid; gap: .75rem; padding: .95rem; }
+.table-admin-row[data-selected="true"] { border-color: #b9511e; background: #fffaf5; }
+.table-admin-row-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.table-admin-row h3, .table-qr h3 { overflow-wrap: anywhere; }
+.table-admin-status { padding: .28rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #f5ebe1; color: #694220; }
+.table-admin-status[data-active="true"] { background: #e8f3e9; color: #275637; }
+.table-admin button, .table-qr a { min-height: 40px; }
+
+.table-qr {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  border: 1px solid #eadccd;
+  border-radius: 1rem;
+  background: white;
+  text-align: center;
+  color: #2c211a;
+}
+
+.table-qr img { display: block; width: min(100%, 220px); height: auto; }
+.table-qr p { overflow-wrap: anywhere; }
+.table-qr-actions { justify-content: center; }
+.table-qr-actions a { display: inline-flex; align-items: center; }
+.table-qr-empty { padding: 1.2rem; color: #65564d; }
+
+@media (max-width: 700px) {
+  .table-admin-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  body:has(.table-qr) * { visibility: hidden; }
+  body:has(.table-qr) .table-qr,
+  body:has(.table-qr) .table-qr h3,
+  body:has(.table-qr) .table-qr img,
+  body:has(.table-qr) .table-qr .table-qr-caption { visibility: visible; }
+  .table-qr { position: absolute; inset: 0 auto auto 0; border: 0; }
+  .table-qr-actions, .table-qr-pause-note { display: none; }
+}
+
+.table-qr-actions .table-qr-preview-link {
+  gap: .35rem;
+  padding: .4rem .75rem;
+  border: 1px solid #d8b89d;
+  border-radius: .55rem;
+  color: #592d16;
+  font-weight: 700;
+  text-decoration: none;
+}
+.table-qr-actions .table-qr-preview-link:hover { background: #fff4e5; }
+
+.pickup-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid #e6cdbb;
+  border-radius: .7rem;
+  background: #fff;
+  color: #743619;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pickup-menu-button:hover { background: #fff1e6; }
+.pickup-menu-button:focus-visible { outline: 2px solid #a13f19; outline-offset: 3px; }
+.cart-menu-link { margin-bottom: 1.1rem; }
+.counter-qr-admin .table-qr { width: min(100%, 510px); }
+@media print { .counter-qr-admin .table-qr { width: auto; } }
+
+.counter-qr-admin { justify-items: center; padding-block: clamp(.75rem, 3vw, 2rem); }
+.counter-qr-admin .table-admin-heading { text-align: center; }
