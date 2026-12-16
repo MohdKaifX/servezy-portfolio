@@ -23,6 +23,14 @@ The recording and screenshots use a temporary database with sample data and simu
 - Review fulfilled value by day, average fulfilled order value and item quantities under **Sales**. These figures describe completed orders and do not reconcile bank deposits.
 
 
+### Guest and staff tools
+
+- Tap a heart to save a favourite on this browser. Open **Favourites** on the menu to filter saved dishes. Anyone sharing that browser can see the same list.
+- In **My Orders**, select **Order Again** to add available items at current prices. Review changed prices and skipped items in the cart before placing the order.
+- To install Servezy, open the browser menu and choose **Install app** or **Add to Home Screen** where supported. The offline page offers a retry. Browsing and ordering require a connection.
+- In **Orders**, enable **Order sound** and listen for the test chime. Keep the first page of **All orders** visible without a search. A new pending pickup triggers a chime on refresh. Leaving the page turns alerts off.
+- In **Sales**, select a period and choose **Export CSV** for daily order counts and fulfilled values in INR. Dates use IST.
+
 ## How Servezy Works
 
 1. Scan the counter QR code, browse the menu and customize your meal.

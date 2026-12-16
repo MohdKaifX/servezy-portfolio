@@ -11,6 +11,8 @@ import FoodFilters from "./FoodFilters";
 type FoodCardProps = {
   food: Food;
   index: number;
+  saved: boolean;
+  onSave: () => void;
   compact: boolean;
   quantity: number;
   onAddToCart: (food: Food) => void;
@@ -40,6 +42,8 @@ function dishSources(image: string) {
 function FoodCard({
   food,
   index,
+  saved,
+  onSave,
   compact,
   quantity,
   onAddToCart,
@@ -93,6 +97,8 @@ function FoodCard({
       </div>
 
       <div className="food-details">
+        <button type="button" className="save-dish" aria-label={"Favourite " + food.name} aria-pressed={saved}
+            onClick={event => { event.stopPropagation(); onSave(); }}>{saved ? "♥" : "♡"}</button>
         <div className="food-category">{food.category}</div>
         <h3>{food.name}</h3>
         <p>{food.description}</p>
@@ -170,6 +176,20 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [localOnly, setLocalOnly] = useState(false);
+  const [saved, setSaved] = useState<number[]>(() => {
+    try {
+      const list = JSON.parse(localStorage.getItem("servezy-favourites") ?? "[]");
+      return Array.isArray(list) ? list.filter(Number.isSafeInteger) : [];
+    } catch { return []; }
+  });
+  function toggleSaved(id: number) {
+    const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
+    setSaved(next);
+    try { localStorage.setItem("servezy-favourites", JSON.stringify(next)); }
+    catch { setLocalOnly(true); }
+  }
   const [categorySelection, setSelectedCategory] = useState<{ locationKey: string; name: string }>();
   const categories = Array.from(new Set(dishes.map((dish) => dish.category)));
   const preferredOrder = ["Pizza", "Burger", "Pasta", "Chinese", "Biryani", "Desserts", "Drinks"];
@@ -195,7 +215,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
       .toLowerCase()
       .includes(searchTerm.toLowerCase().trim());
 
-    return matchesCategory && matchesSearch;
+    return matchesCategory && matchesSearch && (!onlySaved || saved.includes(food.id));
   });
 
   const sortedDishes = [...filteredDishes].sort((a, b) => {
@@ -216,6 +236,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
     : sortedDishes.slice(0, 6);
 
   const clearSearch = () => {
+    setOnlySaved(false);
     setSearchTerm("");
     selectCategory("All");
   };
@@ -263,6 +284,10 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
             )}
           </div>
 
+          <button type="button" className="saved-filter" aria-pressed={onlySaved}
+            onClick={() => setOnlySaved(!onlySaved)}>♥ Favourites ({dishes.filter(d => saved.includes(d.id)).length})</button>
+          {onlySaved && !saved.length && <p role="status">Tap a heart to save a dish on this device.</p>}
+          {localOnly && <p role="status">Storage unavailable. Favourites will reset when you leave this page.</p>}
           <FoodFilters
             categories={categories}
             selectedCategory={selectedCategory}
@@ -293,6 +318,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
             onClick={() => {
               selectCategory("All");
               setSearchTerm("");
+              setOnlySaved(false);
               setSortOption("recommended");
             }}
           >
@@ -325,6 +351,8 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
                 key={food.id}
                 food={food}
                 index={index}
+                saved={saved.includes(food.id)}
+                onSave={() => toggleSaved(food.id)}
                 compact={compact}
                 quantity={cartItem?.quantity ?? 0}
                 onAddToCart={addToCart}

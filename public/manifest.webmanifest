@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Servezy – Order & Pickup",
+  "short_name": "Servezy",
+  "start_url": "/menu",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8f1",
+  "theme_color": "#983712",
+  "icons": [
+    { "src": "/servezy-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/servezy-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

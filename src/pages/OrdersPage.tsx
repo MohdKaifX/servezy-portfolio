@@ -175,6 +175,7 @@ export default function OrdersPage() {
       const dishes = new Map(menu.map((dish) => [dish.id, dish]));
       const quantities = new Map(cartItems.map((item) => [cartLineKey(item), item.quantity]));
       const additions: CartItem[] = [];
+      let changed = false;
       const unavailable: string[] = [];
       const limited: string[] = [];
       for (const item of order.order_items) {
@@ -188,10 +189,16 @@ export default function OrdersPage() {
         const line = { food, addonIds, quantity: item.quantity };
         const quantity = Math.min(item.quantity, 99 - (quantities.get(cartLineKey(line)) ?? 0));
         if (quantity < item.quantity) limited.push(food.name);
-        if (quantity > 0) additions.push({ ...line, quantity });
+        if (quantity > 0) {
+          quantities.set(cartLineKey(line), (quantities.get(cartLineKey(line)) ?? 0) + quantity);
+          if (Number(item.unit_price) !== food.price) changed = true;
+          additions.push({ ...line, quantity });
+        }
       }
       if (additions.length) addItemsToCart(additions);
-      const notices = [additions.length ? "Added to your cart at current menu prices." : "No items added."];
+      const amount = additions.reduce((sum, line) => sum + line.food.price * line.quantity, 0);
+      const notices = [additions.length ? "Added ₹" + amount.toFixed(2) + " to your cart." : "No items added."];
+      if (changed) notices.push("Prices have changed since your last order. Review the cart before checkout.");
       if (unavailable.length) notices.push("Unavailable: " + unavailable.join(", ") + ".");
       if (limited.length) notices.push("Cart quantity limit: " + limited.join(", ") + ".");
       setReorderResult({ orderId: order.id, userId, message: notices.join(" "), showCart: additions.length > 0 });

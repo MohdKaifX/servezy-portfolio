@@ -312,6 +312,56 @@ export function AdminKitchen() {
 
 const ordersPerPage = 10;
 
+function ring(audio: AudioContext) {
+  for (const [delay, pitch] of [[0, 660], [0.18, 880]]) {
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    const start = audio.currentTime + delay;
+    tone.frequency.value = pitch;
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(0.1, start + 0.015);
+    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.29);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(start);
+    tone.stop(start + 0.3);
+  }
+}
+
+function OrderAlert({ orders, active }: { orders?: StaffOrder[] | null; active: boolean }) {
+  const audio = useRef<AudioContext | null>(null);
+  const seen = useRef<Set<string> | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => () => { void audio.current?.close(); }, []);
+  useEffect(() => {
+    if (!active || !enabled) { seen.current = null; return; }
+    if (!orders) return;
+    const previous = seen.current;
+    if (previous && orders.some(order => order.acceptance === "pending" && !previous.has(order.id)) && audio.current) {
+      ring(audio.current);
+    }
+    seen.current = new Set(orders.map(order => order.id));
+  }, [orders, active, enabled]);
+
+  async function toggle() {
+    if (enabled) { setEnabled(false); return; }
+    try {
+      const context = audio.current ??= new AudioContext();
+      await context.resume();
+      ring(context);
+      setEnabled(true);
+      setFailed(false);
+    } catch { setFailed(true); }
+  }
+  return <div>
+    <button type="button" aria-pressed={enabled} onClick={toggle}>
+      Order sound · {enabled ? "On" : "Off"}
+    </button>
+    {enabled && <small> {active ? "Keep this tab visible for alerts" : "Paused · return to All orders, page 1"}</small>}
+    {failed && <span role="status"> Sound unavailable</span>}
+  </div>;
+}
+
 export function AdminOrders() {
   const [offset, setOffset] = useState(0);
   const [statusFilter, setStatusFilter] = useState<StaffOrderFilter>("all");
@@ -336,6 +386,7 @@ export function AdminOrders() {
   return <section>
     <div className="staff-toolbar staff-menu-filters staff-section-heading">
       <h2>Orders</h2>
+      <OrderAlert orders={result?.data} active={!offset && !orderId && statusFilter === "all"} />
       <label>Order status<select disabled={Boolean(orderId)} value={statusFilter} onChange={(event) => {
         setStatusFilter(event.target.value as StaffOrderFilter);
         setOffset(0);
@@ -651,6 +702,20 @@ export function AdminMenu() {
   </section>;
 }
 
+function exportSales(sales: Sales) {
+  const rows = [
+    ["Day (IST)", "Orders placed", "Orders fulfilled", "Fulfilled value (INR)"],
+    ...(sales.daily ?? []).map(day => [day.day, day.orders, day.delivered, Number(day.revenue).toFixed(2)]),
+    ["Total", sales.orders, sales.delivered, Number(sales.revenue).toFixed(2)],
+  ];
+  const csv = rows.map(row => row.join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  link.download = "servezy-sales-" + sales.first_date + "-to-" + sales.last_date + ".csv";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 export function AdminSales() {
   const [days, setDays] = useState(1);
   const { result, refresh } = useStaffData<Sales>("servezy_sales_period", { days, autoRefresh: true });
@@ -665,6 +730,7 @@ export function AdminSales() {
         {sales && <p className="staff-period"><time dateTime={sales.first_date}>{sales.first_date}</time>{sales.first_date !== sales.last_date && <> to <time dateTime={sales.last_date}>{sales.last_date}</time></>} · IST</p>}
       </div>
       <div className="staff-sales-controls">
+      <button type="button" disabled={!sales} onClick={() => sales && exportSales(sales)}>Export CSV</button>
       <label>Sales period<select value={days} onChange={(event) => setDays(Number(event.target.value))}>
         <option value={1}>Today</option>
         <option value={7}>Last 7 days</option>
