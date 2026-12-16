@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useBackend } from "../context/BackendContext";
 import { supabase } from "../services/supabase";
 import "./AdminPage.css";
@@ -24,7 +24,7 @@ const statusLabels: Record<OrderStatus, string> = {
   cancelled: "Cancelled",
 };
 
-function orderStatusLabel(status: OrderStatus, order: StaffOrder) {
+function orderStatusLabel(status: OrderStatus, order: Pick<StaffOrder, "acceptance" | "is_takeaway" | "table_label">) {
   if (order.acceptance === "pending") return "Awaiting Acceptance";
   if (order.acceptance === "rejected") return "Rejected";
   if (order.is_takeaway && status === "out_for_delivery") return "Ready for Pickup";
@@ -46,6 +46,8 @@ type StaffOrder = {
   payment_method?: "cash" | "upi" | null;
   paid_at?: string | null;
   pickup_at?: string | null;
+  estimated_pickup_from?: string | null;
+  estimated_pickup_until?: string | null;
   phone: string;
   address: string;
   instructions: string;
@@ -53,6 +55,11 @@ type StaffOrder = {
   status: OrderStatus;
   created_at: string;
   items: { name: string; quantity: number; price: number }[] | null;
+};
+
+type KitchenTicket = Pick<StaffOrder, "id" | "status" | "acceptance" | "is_counter" | "is_takeaway" |
+  "created_at" | "pickup_at" | "estimated_pickup_from" | "estimated_pickup_until" | "instructions"> & {
+  items: { name: string; quantity: number }[] | null;
 };
 
 type Category = { id: number; name: string; is_visible: boolean };
@@ -66,6 +73,7 @@ type Dish = {
   emoji: string;
   rating: string;
   is_available: boolean;
+  prep_minutes: number;
   is_visible: boolean;
 };
 type MenuStatus = "all" | "available" | "sold-out" | "hidden";
@@ -83,12 +91,13 @@ type Sales = {
 
 function useStaffData<T>(
   procedure: string,
-  { offset, autoRefresh = false, status, orderId, days }: {
+  { offset, autoRefresh = false, status, orderId, days, refreshVersion }: {
     offset?: number;
     autoRefresh?: boolean;
     status?: StaffOrderFilter;
     orderId?: string;
     days?: number;
+    refreshVersion?: number;
   } = {},
 ) {
   const [revision, setRevision] = useState(0);
@@ -125,7 +134,7 @@ function useStaffData<T>(
       controller.abort();
       window.clearInterval(timer);
     };
-  }, [procedure, offset, revision, autoRefresh, status, orderId, days]);
+  }, [procedure, offset, revision, autoRefresh, status, orderId, days, refreshVersion]);
 
   return {
     result: result && result.offset === offset && result?.status === status && result?.orderId === orderId && result?.days === days ? result : undefined,
@@ -134,33 +143,69 @@ function useStaffData<T>(
 }
 
 export function AdminPage() {
-  const { session, staffAccess } = useBackend();
-  return <main className="staff-page">
-    <header className="staff-header">
-      <h1>Restaurant Admin</h1>
-      {session && staffAccess === "allowed" && <nav className="staff-tabs" aria-label="Restaurant administration">
+  const { session, staffAccess, recovering } = useBackend();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+
+  async function signOut() {
+    setSigningOut(true);
+    setSignOutError(false);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      navigate("/admin/login", { replace: true });
+    } catch {
+      setSignOutError(true);
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  if (recovering) return <Navigate to="/reset-password" replace />;
+  if (session === undefined || (session && staffAccess === "loading")) {
+    return <main className="staff-access"><p role="status">Checking staff access…</p></main>;
+  }
+  if (!session || session.user.is_anonymous || staffAccess !== "allowed") {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  return <div className="staff-workspace">
+    <aside className="staff-sidebar">
+      <Link to="/admin/orders" className="staff-workspace-brand">Servezy<span>.</span></Link>
+      <nav className="staff-navigation" aria-label="Staff workspace">
         <NavLink to="/admin/orders">Orders</NavLink>
         <NavLink to="/admin/kitchen">Kitchen</NavLink>
-        <NavLink to="/admin/menu">Menu</NavLink>
+        <NavLink to="/admin/menu">Menu Management</NavLink>
         <NavLink to="/admin/sales">Sales</NavLink>
         <NavLink to="/admin/tables">Counter QR</NavLink>
-      </nav>}
-    </header>
-    {session === undefined || (session && staffAccess === "loading") ? <p className="staff-notice" role="status">Checking staff access…</p> :
-      !session ? <Link className="staff-button" to="/login">Sign in with your staff account</Link> :
-      staffAccess === "error" ? <p className="staff-notice" role="alert">Could not check staff access. Reload to try again.</p> :
-      staffAccess !== "allowed" ? <p className="staff-notice" role="alert">This page requires a staff account.</p> :
-      <Outlet key={session.user.id} />}
-  </main>;
+      </nav>
+      <div className="staff-sidebar-footer">
+        <Link to="/">Customer Site <span aria-hidden="true">↗</span></Link>
+        <button type="button" disabled={signingOut} onClick={() => void signOut()}>
+          {signingOut ? "Signing out…" : "Sign Out"}
+        </button>
+        {signOutError && <p role="alert">Could not sign out. Try again.</p>}
+      </div>
+    </aside>
+    <main className="staff-page">
+      <header className="staff-workspace-header"><h1>Restaurant Workspace</h1></header>
+      <Outlet key={session.user.id} />
+    </main>
+  </div>;
 }
 
-function StaffOrderActions({ order, refresh, compact = false }: { order: StaffOrder; refresh: () => void; compact?: boolean }) {
+function StaffOrderActions({ order, refresh, kitchen = false }: {
+  order: Pick<StaffOrder, "id" | "status" | "acceptance" | "is_takeaway" | "table_label" | "paid_at" | "payment_method">;
+  refresh: () => void; kitchen?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState<"cash" | "upi">("cash");
   const [message, setMessage] = useState("");
   const request = useRef(false);
   const paymentRequired = Boolean(order.is_takeaway && order.acceptance);
   const paid = Boolean(order.paid_at);
+  const prepStatus = order.status === "placed" ? "preparing" : order.status === "preparing" ? "out_for_delivery" : null;
 
   async function submit(procedure: string, args: Record<string, unknown>) {
     if (request.current) return;
@@ -176,6 +221,17 @@ function StaffOrderActions({ order, refresh, compact = false }: { order: StaffOr
     } finally { request.current = false; setBusy(false); }
   }
 
+  if (kitchen) {
+    if (!prepStatus || order.acceptance === "pending" || order.acceptance === "rejected") return null;
+    return <div className="staff-kitchen-action">
+      <button type="button" className="staff-primary" disabled={busy}
+        onClick={() => void submit("servezy_set_order_status", { p_current: order.status, p_next: prepStatus })}>
+        {busy ? "Updating…" : prepStatus === "preparing" ? "Start Preparing" : "Mark Ready for Pickup"}
+      </button>
+      {message && <p className="staff-notice" role="alert">{message}</p>}
+    </div>;
+  }
+
   return <div className="staff-fulfillment">
     {paymentRequired && (order.status !== "cancelled" || paid) && <span className="staff-payment-tag" data-paid={paid}>
       {paid ? `Paid · ${order.payment_method === "upi" ? "UPI" : "Cash"}` : "Payment Pending"}
@@ -185,7 +241,7 @@ function StaffOrderActions({ order, refresh, compact = false }: { order: StaffOr
       <button type="button" className="staff-danger" disabled={busy} onClick={() => void submit("servezy_decide_pickup", { p_accept: false })}>Reject Order</button>
     </div> : <>
       {paymentRequired && !paid && order.acceptance === "accepted" && order.status !== "cancelled" && order.status !== "delivered" &&
-        (!compact || order.status === "out_for_delivery") && <form className="staff-toolbar staff-pay-entry" onSubmit={(event) => {
+        <form className="staff-toolbar staff-pay-entry" onSubmit={(event) => {
           event.preventDefault();
           void submit("servezy_record_pickup_payment", { p_method: method });
         }}>
@@ -194,8 +250,11 @@ function StaffOrderActions({ order, refresh, compact = false }: { order: StaffOr
           </select></label>
           <button className="staff-primary" disabled={busy}>Mark as Paid</button>
         </form>}
-      <div className="staff-toolbar">
-        {nextStatuses[order.status].filter((status) => status !== "cancelled" || !paid).map((status) =>
+      <div className="staff-toolbar staff-order-actions">
+        {order.is_takeaway && prepStatus && (order.acceptance === "accepted" || !order.acceptance) &&
+          <Link className="staff-kitchen-link" to="/admin/kitchen">Open Kitchen <span aria-hidden="true">→</span></Link>}
+        {nextStatuses[order.status].filter((status) =>
+          (status !== "cancelled" || !paid) && (!order.is_takeaway || status !== prepStatus)).map((status) =>
           <button key={status} type="button" className={status === "cancelled" ? "staff-danger" : "staff-primary"}
             disabled={busy || (status === "delivered" && paymentRequired && !paid)} onClick={() => void submit("servezy_set_order_status", { p_current: order.status, p_next: status })}>
             {status === "cancelled" ? "Cancel Order" : status === "delivered" ? (order.is_takeaway ? "Mark Collected" : order.table_label ? "Mark Served" : "Mark Delivered") : orderStatusLabel(status, order)}
@@ -207,26 +266,30 @@ function StaffOrderActions({ order, refresh, compact = false }: { order: StaffOr
 }
 
 const kitchenLanes = [
-  { status: "placed", label: "New" },
-  { status: "preparing", label: "Preparing" },
-  { status: "out_for_delivery", label: "Ready" },
+  { status: "placed", label: "To Prepare", empty: "No accepted orders waiting." },
+  { status: "preparing", label: "Preparing", empty: "Nothing is being prepared." },
+  { status: "out_for_delivery", label: "Ready for Pickup", empty: "No orders waiting at the counter." },
 ] as const;
+const kitchenTime = new Intl.DateTimeFormat("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" });
 
-function KitchenLane({ status, label }: { status: typeof kitchenLanes[number]["status"]; label: string }) {
+function KitchenLane({ status, label, empty, refreshVersion, refreshBoard }: typeof kitchenLanes[number] & {
+  refreshVersion: number; refreshBoard: () => void;
+}) {
   const [offset, setOffset] = useState(0);
-  const { result, refresh } = useStaffData<StaffOrder[]>("servezy_staff_kitchen", { offset, status, autoRefresh: true });
+  const { result } = useStaffData<KitchenTicket[]>("servezy_staff_kitchen", { offset, status, autoRefresh: true, refreshVersion });
   return <section className="staff-kitchen-lane" aria-label={label}>
     <h3>{label}</h3>
     {!result ? <p role="status">Loading…</p> : result.error ? <p role="alert">{result.error}</p> : <>
-      {!result.data?.length && <p>No orders on this page.</p>}
+      {!result.data?.length && <p className="staff-kitchen-empty">{offset ? "No orders on this page." : empty}</p>}
       {result.data?.slice(0, 25).map((order) => <article className="staff-card staff-kitchen-card" key={order.id}>
-        <header className="staff-card-heading"><h4>#{order.id.slice(0, 8).toUpperCase()}</h4><strong>{money.format(order.total)}</strong></header>
+        <header className="staff-card-heading"><h4>#{order.id.slice(0, 8).toUpperCase()}</h4><time dateTime={order.created_at}>{kitchenTime.format(new Date(order.created_at))} IST</time></header>
         <p>{order.is_counter ? "Counter pickup" : "Takeaway"} · {order.pickup_at
           ? new Date(order.pickup_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST" : "As soon as ready"}</p>
-        <p className="staff-tag" data-status={order.status}>{orderStatusLabel(order.status, order)}</p>
-        <ul>{order.items?.map((item, index) => <li key={index}>{item.quantity} × {item.name}</li>)}</ul>
-        {order.instructions && <p><strong>Instructions</strong> {order.instructions}</p>}
-        <StaffOrderActions order={order} compact refresh={refresh} />
+        {status !== "out_for_delivery" && order.estimated_pickup_from && order.estimated_pickup_until &&
+          <p className="staff-kitchen-eta">Estimated pickup {kitchenTime.formatRange(new Date(order.estimated_pickup_from), new Date(order.estimated_pickup_until))} IST</p>}
+        <ul className="staff-kitchen-items">{order.items?.map((item, index) => <li key={index}><strong>{item.quantity}×</strong><span>{item.name}</span></li>)}</ul>
+        {order.instructions && <p className="staff-kitchen-instructions"><strong>Instructions</strong> {order.instructions}</p>}
+        <StaffOrderActions order={order} kitchen refresh={refreshBoard} />
       </article>)}
       {(offset > 0 || (result.data?.length ?? 0) > 25) && <div className="staff-toolbar staff-pagination">
         <button type="button" onClick={() => setOffset(offset - 25)} disabled={offset === 0}>Previous</button>
@@ -237,8 +300,13 @@ function KitchenLane({ status, label }: { status: typeof kitchenLanes[number]["s
 }
 
 export function AdminKitchen() {
-  return <section className="staff-kitchen"><h2>Kitchen</h2><div className="staff-kitchen-board">
-    {kitchenLanes.map((lane) => <KitchenLane key={lane.status} {...lane} />)}
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const refreshBoard = () => setRefreshVersion((version) => version + 1);
+  return <section className="staff-kitchen"><header className="staff-toolbar staff-section-heading">
+    <div><h2>Kitchen</h2><p>Prepare accepted orders and mark them ready for the counter.</p></div>
+    <button type="button" onClick={refreshBoard}>Refresh</button>
+  </header><div className="staff-kitchen-board">
+    {kitchenLanes.map((lane) => <KitchenLane key={lane.status} {...lane} refreshVersion={refreshVersion} refreshBoard={refreshBoard} />)}
   </div></section>;
 }
 
@@ -485,10 +553,11 @@ export function AdminMenu() {
         }
         image = uploadedPhoto.current.url;
       }
-      const { error } = await supabase.rpc("servezy_save_dish", {
+      const { error } = await supabase.rpc("servezy_save_dish_with_prep", {
         p_id: draft.id, p_category: draft.category_id, p_name: draft.name,
         p_description: draft.description, p_price: draft.price, p_image: image,
         p_emoji: draft.emoji, p_rating: draft.rating, p_available: draft.is_available, p_visible: draft.is_visible,
+        p_prep_minutes: draft.prep_minutes,
       });
       if (error) {
         setMessage(error.message);
@@ -512,7 +581,7 @@ export function AdminMenu() {
       <button className="staff-primary" disabled={!menu?.categories.length || busy} onClick={() => {
         const category = menu?.categories.find((item) => item.is_visible) ?? menu?.categories[0];
         if (category) setDraft({ id: null, category_id: category.id, name: "", description: "", price: 0,
-          image: "", emoji: "🍽️", rating: "0", is_available: true, is_visible: true });
+          image: "", emoji: "🍽️", rating: "0", is_available: true, is_visible: true, prep_minutes: 10 });
         selectPhoto(undefined);
       }}>Add Dish</button>
     </div>
@@ -528,6 +597,7 @@ export function AdminMenu() {
         {menu.categories.map((c) => <option value={c.id} key={c.id}>{c.name}{c.is_visible ? "" : " (hidden)"}</option>)}
       </select></label>
       <label>Price in ₹<input required type="number" min="0" max="99999999.99" step="0.01" value={Number.isFinite(draft.price) ? draft.price : ""} onChange={(e) => setDraft({ ...draft, price: e.target.valueAsNumber })} /></label>
+      <label>Prep time (minutes)<input required type="number" min="1" max="120" step="1" value={Number.isFinite(draft.prep_minutes) ? draft.prep_minutes : ""} onChange={(e) => setDraft({ ...draft, prep_minutes: e.target.valueAsNumber })} /></label>
       <div className="staff-photo-panel staff-wide"><div>
       <label>Upload Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={(event) => {
         const file = event.target.files?.[0];
@@ -585,31 +655,36 @@ export function AdminSales() {
   const [days, setDays] = useState(1);
   const { result, refresh } = useStaffData<Sales>("servezy_sales_period", { days, autoRefresh: true });
   const sales = result?.data;
-  return <section>
-    <div className="staff-toolbar staff-menu-filters staff-section-heading">
-      <h2>Sales</h2>
+  const highestQuantity = Math.max(1, ...(sales?.popular.map((dish) => dish.quantity) ?? []));
+  return <section className="staff-sales" aria-labelledby="staff-sales-heading">
+    <header className="staff-sales-header">
+      <div>
+        <h1 id="staff-sales-heading">Sales overview</h1>
+        {sales && <p className="staff-period"><time dateTime={sales.first_date}>{sales.first_date}</time>{sales.first_date !== sales.last_date && <> to <time dateTime={sales.last_date}>{sales.last_date}</time></>} · IST</p>}
+      </div>
+      <div className="staff-sales-controls">
       <label>Sales period<select value={days} onChange={(event) => setDays(Number(event.target.value))}>
         <option value={1}>Today</option>
         <option value={7}>Last 7 days</option>
         <option value={30}>Last 30 days</option>
       </select></label>
-      <button onClick={refresh}>Refresh</button>
-    </div>
+      <button type="button" onClick={refresh}>Refresh</button>
+      </div>
+    </header>
     {!result && <p className="staff-notice" role="status">Loading sales…</p>}
-    {result?.error && <p role="alert">{result.error}</p>}
+    {result?.error && <p className="staff-notice" role="alert">{result.error}</p>}
     {sales && <>
-      <p className="staff-period"><time dateTime={sales.first_date}>{sales.first_date}</time>{sales.first_date !== sales.last_date && <> to <time dateTime={sales.last_date}>{sales.last_date}</time></>} · India Standard Time</p>
       <div className="staff-grid staff-sales-metrics">
         <article className="staff-card"><h3>Orders placed</h3><p>{sales.orders}</p></article>
         <article className="staff-card"><h3>Orders fulfilled</h3><p>{sales.delivered}</p></article>
-        <article className="staff-card"><h3>Fulfilled order value</h3><p>{money.format(sales.revenue)}</p></article>
+        <article className="staff-card staff-sales-value"><h3>Fulfilled order value</h3><p>{money.format(sales.revenue)}</p></article>
       </div>
       <div className="staff-sales-report">
       {sales.daily && <section className="staff-card">
         <h3 id="daily-sales-heading">Daily Breakdown</h3>
-        <div className="staff-sales-table">
+        <div className="staff-sales-table" role="region" aria-labelledby="daily-sales-heading" tabIndex={0}>
           <table aria-labelledby="daily-sales-heading">
-            <thead><tr><th scope="col">Date</th><th scope="col">Placed</th><th scope="col">Fulfilled</th><th scope="col">Delivered order value</th></tr></thead>
+            <thead><tr><th scope="col">Date</th><th scope="col">Placed</th><th scope="col">Fulfilled</th><th scope="col">Order value</th></tr></thead>
             <tbody>{sales.daily.map((day) => <tr key={day.day}>
               <th scope="row"><time dateTime={day.day}>{day.day}</time></th>
               <td>{day.orders}</td><td>{day.delivered}</td><td>{money.format(day.revenue)}</td>
@@ -618,9 +693,13 @@ export function AdminSales() {
         </div>
       </section>}
       <section className="staff-card">
-        <h3>Popular Dishes by Quantity Fulfilled</h3>
-        {sales.popular.length ? <ol className="staff-popular-list">{sales.popular.map((dish, i) => <li key={i}>{dish.name} · {dish.quantity}</li>)}</ol> :
-          <p>No dishes delivered in this period.</p>}
+        <h3>Popular dishes</h3>
+        <p className="staff-period">Ranked by quantity fulfilled</p>
+        {sales.popular.length ? <ol className="staff-popular-list">{sales.popular.map((dish, i) => <li key={i}>
+          <div><span>{dish.name}</span><strong>{dish.quantity}</strong></div>
+          <div className="staff-sales-bar" aria-hidden="true"><span style={{ width: `${100 * dish.quantity / highestQuantity}%` }} /></div>
+        </li>)}</ol> :
+          <p>No dishes fulfilled in this period.</p>}
       </section>
       </div>
     </>}

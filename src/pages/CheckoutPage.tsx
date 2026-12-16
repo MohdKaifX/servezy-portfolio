@@ -3,7 +3,7 @@ import "./CheckoutPage.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useRef, useState } from "react";
 import { useCounterOrder } from "../context/TableOrderContext";
-import { useCart } from "../context/CartContext";
+import { cartLineKey, useCart } from "../context/CartContext";
 import { useBackend } from "../context/BackendContext";
 import { supabase } from "../services/supabase";
 
@@ -14,6 +14,7 @@ function CheckoutPage() {
   const { cartItems, clearCart } = useCart();
 
   const { menuState, refreshMenu, session } = useBackend();
+  const signedIn = Boolean(session && !session.user.is_anonymous);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [pickupName, setPickupName] = useState("");
   const [scheduled, setScheduled] = useState(false);
@@ -34,6 +35,11 @@ function CheckoutPage() {
 
   const handlePlaceOrder = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (session === undefined) return;
+    if (!counter && !signedIn) {
+      navigate("/login?next=checkout");
+      return;
+    }
 
     if (hasUnavailableItems) {
       setOrderError("Some items in your cart are out of stock. Remove them before placing your order.");
@@ -57,14 +63,14 @@ function CheckoutPage() {
     try {
       const cart = {
         p_instructions: specialInstructions,
-        p_items: cartItems.map(({ food, quantity }) => ({ dish_id: food.id, quantity }))
-          .sort((a, b) => a.dish_id - b.dish_id),
+        p_items: cartItems.map(({ food, quantity, addonIds }) => ({ dish_id: food.id, quantity, ...(addonIds?.length ? { addon_ids: addonIds } : {}) }))
+          .sort((a, b) => a.dish_id - b.dish_id || String(a.addon_ids ?? "").localeCompare(String(b.addon_ids ?? ""))),
         p_expected_total: Math.round(cartTotal * 100) / 100,
       };
       const payload = {
         ...cart, p_counter: counter, p_name: pickupName.trim(), p_pickup_at: pickupDate?.toISOString() ?? null,
       };
-      const storageKey = counter ? "servezy-counter-request:" + session?.user.id : "servezy-takeaway-bill-request";
+      const storageKey = "servezy-pickup-request:" + (signedIn ? session?.user.id : "guest");
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload)));
       const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
       const previous = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
@@ -154,8 +160,8 @@ function CheckoutPage() {
             {menuState === "error" && <div className="checkout-notice checkout-notice-error" role="alert">
               Menu could not be loaded. <button className="checkout-retry" type="button" onClick={() => void refreshMenu()}>Retry</button>
             </div>}
-            <button type="submit" disabled={hasUnavailableItems || submitting || menuState !== "ready"}>
-              {hasUnavailableItems ? "Items Out of Stock" : submitting ? "Placing Order…" : counter ? "Place Counter Order" : "Place Takeaway Order"}
+            <button type="submit" disabled={hasUnavailableItems || submitting || menuState !== "ready" || session === undefined}>
+              {hasUnavailableItems ? "Items Out of Stock" : submitting ? "Placing Order…" : counter ? "Place Counter Order" : signedIn ? "Place Takeaway Order" : "Sign In to Place Order"}
             </button>
           </form>
         </section>
@@ -164,7 +170,7 @@ function CheckoutPage() {
           <h2>Order Summary</h2>
 
           {latestCartItems.map((item) => (
-            <div className="checkout-item" key={item.food.id}>
+            <div className="checkout-item" key={cartLineKey(item)}>
               <div>
                 <h4>{item.food.name}</h4>
                 <p>Quantity: {item.quantity}</p>

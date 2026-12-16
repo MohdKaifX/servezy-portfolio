@@ -250,3 +250,8 @@
 .details-quantity button:hover:not(:disabled) { background: #ffe4cf; }
 .details-quantity button:focus-visible { outline: 2px solid #a54619; outline-offset: -3px; }
 .details-quantity button:disabled { opacity: .45; cursor: default; }
+.details-addons { min-width: 0; padding: .65rem .85rem; margin-block: 1rem; border: 1px solid #ead5c7; border-radius: .7rem; }
+.details-addons legend { padding-inline: .3rem; font-weight: 700; }
+.details-addons label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; padding-block: .45rem; cursor: pointer; }
+.details-addons input { accent-color: #9b4519; }
+.details-addons strong { font-size: .84rem; color: #714a36; }

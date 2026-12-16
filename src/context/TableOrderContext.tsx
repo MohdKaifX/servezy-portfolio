@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useBackend } from "./BackendContext";
 import "../pages/TableOrder.css";
 
 const storageKey = "servezy-counter-pickup";
@@ -12,7 +11,6 @@ export function useCounterOrder() { return useContext(CounterOrderContext); }
 export function CounterOrderProvider({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const { session } = useBackend();
   const params = new URLSearchParams(search);
   const scanned = pathname === "/menu" && (params.get("counter") === "1" || params.has("table"));
   const [saved, setSaved] = useState(() => {
@@ -26,18 +24,12 @@ export function CounterOrderProvider({ children }: { children: ReactNode }) {
       setSaved(true);
       try { sessionStorage.setItem(storageKey, "1"); } catch { /* In-memory navigation still works. */ }
     }
-    if (!counter || !orderingPage || session === undefined) return;
-    if (!session || session.user.is_anonymous) navigate("/login?next=counter", { replace: true });
-    else if (scanned) navigate("/menu", { replace: true });
-  }, [counter, navigate, orderingPage, scanned, session]);
+  }, [scanned]);
 
   function leaveCounter() {
     setSaved(false);
     try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
-  }
-
-  if (counter && orderingPage && (!session || session.user.is_anonymous)) {
-    return <main className="login-page"><p role="status">Opening counter sign-in…</p></main>;
+    if (scanned) navigate("/menu", { replace: true });
   }
 
   return <CounterOrderContext.Provider value={{ counter, leaveCounter }}>

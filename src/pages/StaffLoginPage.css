@@ -1,0 +1,40 @@
+.staff-signin {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #334760 0%, #172130 68%);
+  color: #182334;
+}
+
+.staff-signin-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 44px);
+  border: 1px solid #d9e1eb;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 65px #0a111e66;
+}
+
+.staff-signin-header { margin-bottom: 28px; }
+.staff-signin-brand { display: inline-block; margin-bottom: 24px; color: inherit; font-size: 1.45rem; font-weight: 800; text-decoration: none; }
+.staff-signin-brand span { color: #a13f19; }
+.staff-signin-header h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 5vw, 2rem); line-height: 1.2; }
+.staff-signin-header p { margin: 0; color: #4d5b6c; line-height: 1.55; }
+.staff-signin-card form { display: grid; gap: 10px; }
+.staff-signin-card label { font-size: .9rem; font-weight: 700; }
+.staff-signin-card input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #a8b5c5; border-radius: 9px; font: inherit; color: inherit; background: white; }
+.staff-signin-password-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 5px; }
+.staff-signin-password-label a, .staff-signin-back { color: #853816; font-size: .88rem; }
+.staff-signin-password { position: relative; }
+.staff-signin-password input { padding-right: 65px; }
+.staff-signin-password button { position: absolute; inset: 1px 1px 1px auto; padding: 0 12px; border: 0; border-radius: 8px; color: #853816; background: white; font: inherit; cursor: pointer; }
+.staff-signin-primary, .staff-signin-google { min-height: 46px; padding: 10px 14px; border: 1px solid #a13f19; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.staff-signin-primary { margin-top: 6px; color: white; background: #a13f19; }
+.staff-signin-primary:hover { background: #803013; }
+.staff-signin-google { color: #182334; background: white; border-color: #a8b5c5; }
+.staff-signin-google:hover { background: #f2f5f9; }
+.staff-google-label { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; }
+.staff-signin-card button:disabled { opacity: .65; cursor: wait; }
+.staff-signin-card :focus-visible { outline: 2px solid #a13f19; outline-offset: 3px; }
+.staff-signin-back { display: inline-block; margin-top: 24px; text-underline-offset: 3px; }

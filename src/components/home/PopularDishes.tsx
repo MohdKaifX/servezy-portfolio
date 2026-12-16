@@ -82,6 +82,10 @@ function FoodCard({
         <div className="food-category">{food.category}</div>
         <h3>{food.name}</h3>
         <p>{food.description}</p>
+        {food.isAvailable && Boolean(food.addons?.length) && <button type="button" className="food-customize-button" onClick={(event) => {
+          event.stopPropagation();
+          onViewDetails(food.id);
+        }}>Customize</button>}
 
         <div className="food-bottom">
           <div className="food-price">
@@ -299,7 +303,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
         {displayedDishes.length > 0 ? (
           displayedDishes.map((food, index) => {
             const cartItem = cartItems.find(
-              (item) => item.food.id === food.id
+              (item) => item.food.id === food.id && !item.addonIds?.length
             );
 
             return (

@@ -17,13 +17,13 @@ function Footer() {
           </p>
 
           <div className="footer-socials">
-            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+            <a href="https://www.instagram.com/iblam3kaif/" target="_blank" rel="noreferrer">
               Instagram
             </a>
             <a href="https://www.facebook.com/" target="_blank" rel="noreferrer">
               Facebook
             </a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+            <a href="https://www.linkedin.com/in/mohd-kaif-b428162ba/" target="_blank" rel="noreferrer">
               LinkedIn
             </a>
           </div>

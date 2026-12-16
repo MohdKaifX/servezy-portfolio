@@ -1,0 +1,135 @@
+.menu-assistant {
+  --concierge-bottom: max(1rem, env(safe-area-inset-bottom));
+  position: fixed;
+  inset-inline-end: clamp(.8rem, 3vw, 2rem);
+  inset-block-end: var(--concierge-bottom);
+  z-index: 10000;
+  display: grid;
+  justify-items: end;
+  gap: .6rem;
+  color: #362319;
+}
+
+.menu-assistant--with-cart { --concierge-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.menu-assistant-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: .3rem;
+  max-width: 13rem;
+  padding: .65rem .85rem;
+  border: 1px solid #ead4c5;
+  border-radius: .85rem .85rem .25rem .85rem;
+  background: #fffaf5;
+  box-shadow: 0 5px 22px #36231918;
+  font-size: .82rem;
+  line-height: 1.35;
+  grid-row: 1;
+}
+.menu-assistant button.menu-assistant-dismiss {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.7rem;
+  min-height: 1.7rem;
+  margin: -.15rem -.35rem 0 0;
+  padding: 0;
+  background: transparent;
+  color: #6b422f;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.menu-assistant button.menu-assistant-dismiss:hover { background: #f5e4d6; color: #432719; }
+.menu-assistant button.menu-assistant-launcher {
+  display: grid;
+  place-items: center;
+  width: 3.45rem;
+  height: 3.45rem;
+  padding: 0;
+  border: 1px solid #78523e;
+  border-radius: 50%;
+  background: #37241b;
+  box-shadow: 0 5px 22px #36231940;
+}
+.menu-assistant-robot { position: relative; display: grid; place-items: center; width: 1.72rem; height: 1.32rem; border: 2px solid #e99b64; border-radius: .48rem; background: #37241b; }
+.menu-assistant-robot::before { content: ""; position: absolute; left: calc(50% - 1px); top: -.38rem; width: 2px; height: .35rem; background: #e99b64; }
+.menu-assistant-robot span { width: .23rem; height: .23rem; margin-right: .55rem; border-radius: 50%; background: #ffd8b4; box-shadow: .55rem 0 #ffd8b4; }
+.menu-assistant-close { color: #fff4e9; font-size: 1.7rem; line-height: 1; }
+
+.menu-assistant-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .85rem;
+  padding: clamp(.85rem, 2.5vw, 1.5rem);
+  background: linear-gradient(110deg, #302019, #4b2d20);
+  color: #fff7ee;
+}
+.menu-assistant h2 { font-size: clamp(1.15rem, 3vw, 1.55rem); letter-spacing: -.03em; }
+.menu-assistant-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + .6rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(25rem, calc(100vw - 1.6rem));
+  max-height: min(34rem, calc(100dvh - var(--concierge-bottom) - 4.5rem));
+  border: 1px solid #ead4c5;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #fffaf5;
+  box-shadow: 0 16px 50px #36231933;
+}
+.menu-assistant-panel[hidden] { display: none; }
+.menu-assistant-body { overflow-y: auto; overscroll-behavior: contain; padding: .85rem; }
+.menu-assistant-welcome { padding: .35rem .15rem .25rem; }
+.menu-assistant-welcome h3 { margin-bottom: .75rem; font-size: 1.2rem; letter-spacing: -.025em; }
+.menu-assistant form { padding: .85rem; border-top: 1px solid #ead4c5; }
+.menu-assistant label { display: block; margin-bottom: .4rem; font-size: .9rem; font-weight: 700; }
+.menu-assistant-input, .menu-assistant-examples { display: flex; flex-wrap: wrap; gap: .5rem; }
+.menu-assistant-input { flex-wrap: nowrap; }
+.menu-assistant-input input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid #c8aa97;
+  border-radius: .65rem;
+  padding: .7rem .8rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.menu-assistant button {
+  min-height: 42px;
+  padding: .55rem .85rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  background: #934119;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.menu-assistant button:hover:not(:disabled) { background: #713011; color: white; }
+.menu-assistant button:disabled { opacity: .6; cursor: default; }
+.menu-assistant :is(button, input):focus-visible { outline: 2px solid #934119; outline-offset: 2px; }
+.menu-assistant-examples { display: grid; gap: .4rem; }
+.menu-assistant-examples button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; text-align: start; border-color: #ebd9ca; background: #fff; color: #362319; font-size: .85rem; }
+.menu-assistant-example-budget { color: #795642; font-size: .79rem; font-weight: 400; }
+.menu-assistant-examples button:hover .menu-assistant-example-budget { color: #fff1e7; }
+.menu-assistant-results { display: grid; gap: .65rem; }
+.menu-assistant-result-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: #644e3f; font-size: .85rem; }
+.menu-assistant-result-heading button, .menu-assistant button.menu-assistant-next { background: transparent; color: #743713; white-space: nowrap; font-size: .82rem; }
+.menu-assistant button.menu-assistant-next { display: flex; align-items: center; gap: .5rem; justify-self: end; }
+.menu-assistant-results article { display: grid; align-content: space-between; gap: .8rem; padding: .85rem; border: 1px solid #ead4c5; border-radius: .75rem; background: #fff; }
+.menu-assistant-results h3 { font-size: .91rem; color: #674331; }
+.menu-assistant-dishes { display: grid; gap: .55rem; list-style: none; }
+.menu-assistant-dishes li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; font-size: .88rem; }
+.menu-assistant-photo { display: block; width: 2.45rem; aspect-ratio: 1; overflow: hidden; border-radius: .5rem; background: #f2dfcd; }
+.menu-assistant-photo img { width: 100%; height: 100%; object-fit: cover; }
+.menu-assistant-dish-name { font-weight: 700; overflow-wrap: anywhere; }
+.menu-assistant-results article footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
+.menu-assistant-total { display: grid; gap: .05rem; }
+.menu-assistant-total span { color: #644e3f; font-size: .75rem; }
+.menu-assistant-total strong { font-size: 1.2rem; }
+.menu-assistant-results article footer { border-top: 1px solid #ead4c5; padding: .65rem 0 0; background: transparent; color: inherit; }
+
+.menu-assistant-input button { flex-shrink: 0; }

@@ -1,6 +1,6 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { cartLineKey, useCart } from "../context/CartContext";
 import "./CartPage.css";
 
 function CartPage() {
@@ -51,7 +51,7 @@ function CartPage() {
         <>
           <div className="cart-page-items">
             {cartItems.map((item) => (
-              <div className="cart-page-item" key={item.food.id}>
+              <div className="cart-page-item" key={cartLineKey(item)}>
                 <img
                   src={item.food.image}
                   alt={item.food.name}
@@ -70,7 +70,7 @@ function CartPage() {
                   <div className="cart-page-quantity">
                     <button
                       disabled={!item.food.isAvailable}
-                      onClick={() => decreaseQuantity(item.food.id)}
+                      onClick={() => decreaseQuantity(cartLineKey(item))}
                     >
                       −
                     </button>
@@ -79,7 +79,7 @@ function CartPage() {
 
                     <button
                       disabled={!item.food.isAvailable}
-                      onClick={() => increaseQuantity(item.food.id)}
+                      onClick={() => increaseQuantity(cartLineKey(item))}
                     >
                       +
                     </button>
@@ -93,7 +93,7 @@ function CartPage() {
 
                   <button
                     className="cart-remove-btn"
-                    onClick={() => removeItem(item.food.id)}
+                    onClick={() => removeItem(cartLineKey(item))}
                   >
                     Remove
                   </button>

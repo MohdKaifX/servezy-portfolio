@@ -346,9 +346,7 @@
 }
 
 .login-google-icon {
-  font-size: 19px;
-  font-weight: 800;
-  color: #4285f4;
+  flex: 0 0 18px;
 }
 
 /* Switch and home */

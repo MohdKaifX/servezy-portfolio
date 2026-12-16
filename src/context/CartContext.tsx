@@ -17,21 +17,38 @@ export type Food = {
   image: string;
   category: string;
   isAvailable: boolean;
+  addons?: { id: string; label: string; price: number }[];
 };
 
 export type CartItem = {
   food: Food;
   quantity: number;
+  addonIds?: string[];
 };
+
+export function cartLineKey(item: CartItem) {
+  return item.addonIds?.length ? `${item.food.id}:${item.addonIds.join(",")}` : item.food.id;
+}
+
+export function foodWithAddons(food: Food, ids: string[]) {
+  if (!ids.length) return food;
+  const selected = (food.addons ?? []).filter((addon) => ids.includes(addon.id));
+  return {
+    ...food,
+    name: `${food.name} (${selected.map((addon) => addon.label).join(", ")})`,
+    price: food.price + selected.reduce((sum, addon) => sum + addon.price, 0),
+    isAvailable: food.isAvailable && selected.length === ids.length,
+  };
+}
 
 type CartContextType = {
   cartItems: CartItem[];
   totalItems: number;
-  addToCart: (food: Food) => void;
+  addToCart: (food: Food, addonIds?: string[]) => void;
   addItemsToCart: (items: CartItem[]) => void;
-  increaseQuantity: (foodId: number) => void;
-  decreaseQuantity: (foodId: number) => void;
-  removeItem: (foodId: number) => void;
+  increaseQuantity: (key: string | number) => void;
+  decreaseQuantity: (key: string | number) => void;
+  removeItem: (key: string | number) => void;
   clearCart: () => void;
 };
 
@@ -57,7 +74,10 @@ function getSavedCart(): CartItem[] {
           Number.isInteger(item.quantity) &&
           item.quantity > 0 && item.quantity <= 99
       )
-      .map((item): CartItem => ({ food: item.food, quantity: item.quantity }));
+      .map((item): CartItem => ({
+        food: item.food, quantity: item.quantity,
+        addonIds: Array.isArray(item.addonIds) ? [...new Set<string>(item.addonIds.filter((id: unknown) => typeof id === "string"))].sort() : [],
+      }));
   } catch {
     return [];
   }
@@ -74,7 +94,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const byId = new Map(dishes.map((dish) => [dish.id, dish]));
     setCartItems((items) => items.map((item) => ({
       ...item,
-      food: byId.get(item.food.id) ?? { ...item.food, isAvailable: false },
+      food: byId.has(item.food.id) ? foodWithAddons(byId.get(item.food.id)!, item.addonIds ?? []) : { ...item.food, isAvailable: false },
     })));
   }, [dishes, menuState]);
 
@@ -89,40 +109,39 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItemsToCart = (items: CartItem[]) => {
     setCartItems((currentCart) => {
-      const next = new Map(currentCart.map((item) => [item.food.id, item]));
-      for (const { food, quantity } of items) {
+      const next = new Map(currentCart.map((item) => [cartLineKey(item), item]));
+      for (const item of items) {
+        const { food, quantity } = item;
         if (!food.isAvailable || !Number.isInteger(quantity) || quantity < 1) continue;
-        const currentQuantity = next.get(food.id)?.quantity ?? 0;
-        next.set(food.id, { food, quantity: Math.min(currentQuantity + quantity, 99) });
+        const key = cartLineKey(item);
+        const currentQuantity = next.get(key)?.quantity ?? 0;
+        next.set(key, { ...item, quantity: Math.min(currentQuantity + quantity, 99) });
       }
       return [...next.values()];
     });
   };
 
-  const addToCart = (food: Food) => {
+  const addToCart = (food: Food, addonIds: string[] = []) => {
     const latestFood = getLatestFood(food.id);
-    if (latestFood?.isAvailable) addItemsToCart([{ food: latestFood, quantity: 1 }]);
+    const ids = [...new Set(addonIds)].sort();
+    if (latestFood?.isAvailable) addItemsToCart([{ food: foodWithAddons(latestFood, ids), quantity: 1, addonIds: ids }]);
   };
 
-  const increaseQuantity = (foodId: number) => {
-    const latestFood = getLatestFood(foodId);
-
-    if (!latestFood || !latestFood.isAvailable) return;
-
+  const increaseQuantity = (key: string | number) => {
     setCartItems((currentCart) =>
       currentCart.map((item) =>
-        item.food.id === foodId
-          ? { food: latestFood, quantity: Math.min(item.quantity + 1, 99) }
+        cartLineKey(item) === key && item.food.isAvailable
+          ? { ...item, quantity: Math.min(item.quantity + 1, 99) }
           : item
       )
     );
   };
 
-  const decreaseQuantity = (foodId: number) => {
+  const decreaseQuantity = (key: string | number) => {
     setCartItems((currentCart) =>
       currentCart
         .map((item) =>
-          item.food.id === foodId
+          cartLineKey(item) === key
             ? { ...item, quantity: item.quantity - 1 }
             : item
         )
@@ -130,9 +149,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const removeItem = (foodId: number) => {
+  const removeItem = (key: string | number) => {
     setCartItems((currentCart) =>
-      currentCart.filter((item) => item.food.id !== foodId)
+      currentCart.filter((item) => cartLineKey(item) !== key)
     );
   };
 

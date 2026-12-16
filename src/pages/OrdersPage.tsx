@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBackend } from "../context/BackendContext";
-import { useCart } from "../context/CartContext";
+import { cartLineKey, foodWithAddons, useCart } from "../context/CartContext";
 import type { CartItem } from "../context/CartContext";
 import { supabase } from "../services/supabase";
 import "./OrderSuccessPage.css";
@@ -15,7 +15,8 @@ const trackingStages = [
 
 function stagesFor(order: Order) {
   return order.is_takeaway ? trackingStages.map((stage) => ({ ...stage,
-    label: stage.status === "out_for_delivery" ? "Ready for Pickup" : stage.status === "delivered" ? "Collected" : stage.label,
+    label: stage.status === "out_for_delivery" ? "Ready for Pickup" : stage.status === "delivered" ? "Collected" :
+      stage.status === "placed" && order.acceptance === "accepted" ? "Order Accepted" : stage.label,
   })) : trackingStages;
 }
 
@@ -32,14 +33,17 @@ function OrderTracking({ order }: { order: Order }) {
   return <>
     <p role="status">Status · {stages[current].label}</p>
     <ol className="order-tracking" aria-label={order.is_takeaway ? "Pickup progress" : "Delivery progress"}>
-      {stages.map((stage, index) => <li
+      {stages.map((stage, index) => {
+        const completed = index < current || (index === current && status === "delivered");
+        return <li
         key={stage.status}
-        className={index < current ? "completed" : undefined}
+        className={completed ? "completed" : undefined}
         aria-current={index === current ? "step" : undefined}
       >
-        <span aria-hidden="true">{index < current ? "✓" : ""}</span>
+        <span aria-hidden="true">{completed ? "✓" : ""}</span>
         {stage.label}
-      </li>)}
+      </li>;
+      })}
     </ol>
   </>;
 }
@@ -54,7 +58,7 @@ type Order = {
   is_takeaway: boolean;
   is_counter: boolean;
   acceptance: "pending" | "accepted" | "rejected" | null;
-  order_items: Array<{ dish_id: number; dish_name: string; quantity: number; unit_price: number }>;
+  order_items: Array<{ dish_id: number; dish_name: string; quantity: number; unit_price: number; addon_ids?: string[] }>;
 };
 
 function downloadOrderSummary(order: Order) {
@@ -120,7 +124,7 @@ export default function OrdersPage() {
       loading = true;
       try {
         const { data, error } = await supabase.from("orders")
-          .select("id,status,total,created_at,is_takeaway,is_counter,acceptance,order_items(dish_id,dish_name,quantity,unit_price)")
+          .select("id,status,total,created_at,is_takeaway,is_counter,acceptance,order_items(dish_id,dish_name,quantity,unit_price,addon_ids)")
           .eq("user_id", userId).order("created_at", { ascending: false })
           .abortSignal(controller.signal).overrideTypes<Order[], { merge: false }>();
         if (!controller.signal.aborted) setResult({ userId: accountId, attempt, orders: data ?? [], error: Boolean(error) });
@@ -169,19 +173,22 @@ export default function OrdersPage() {
         return;
       }
       const dishes = new Map(menu.map((dish) => [dish.id, dish]));
-      const quantities = new Map(cartItems.map((item) => [item.food.id, item.quantity]));
+      const quantities = new Map(cartItems.map((item) => [cartLineKey(item), item.quantity]));
       const additions: CartItem[] = [];
       const unavailable: string[] = [];
       const limited: string[] = [];
       for (const item of order.order_items) {
-        const food = dishes.get(item.dish_id);
+        const dish = dishes.get(item.dish_id);
+        const addonIds = [...(item.addon_ids ?? [])].sort();
+        const food = dish && foodWithAddons(dish, addonIds);
         if (!food?.isAvailable) {
           unavailable.push(item.dish_name);
           continue;
         }
-        const quantity = Math.min(item.quantity, 99 - (quantities.get(food.id) ?? 0));
+        const line = { food, addonIds, quantity: item.quantity };
+        const quantity = Math.min(item.quantity, 99 - (quantities.get(cartLineKey(line)) ?? 0));
         if (quantity < item.quantity) limited.push(food.name);
-        if (quantity > 0) additions.push({ food, quantity });
+        if (quantity > 0) additions.push({ ...line, quantity });
       }
       if (additions.length) addItemsToCart(additions);
       const notices = [additions.length ? "Added to your cart at current menu prices." : "No items added."];
@@ -224,7 +231,7 @@ export default function OrdersPage() {
             <strong>₹{order.total.toFixed(2)}</strong>
           </header>
           <OrderTracking order={order} />
-          <ul className="order-card-items">{order.order_items.map((item) => <li key={item.dish_id}>
+          <ul className="order-card-items">{order.order_items.map((item) => <li key={`${item.dish_id}:${item.addon_ids?.join(",") ?? ""}`}>
             <span>{item.quantity} × {item.dish_name}</span><span>₹{item.unit_price.toFixed(2)} each</span>
           </li>)}</ul>
           <div className="order-card-actions">

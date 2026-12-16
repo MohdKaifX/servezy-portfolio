@@ -1,37 +1,52 @@
 # Servezy
 
-Servezy is a restaurant ordering app built with React, TypeScript, Vite, and Supabase. Customers can browse the menu, place orders, and track delivery. Restaurant staff can manage orders, dishes, categories, and sales.
+Servezy is a QR-based restaurant pickup app. Customers scan the counter QR, customize a dish, place an order, and track it until pickup. Staff accept orders, manage preparation, record payment at the counter, and mark orders collected.
+
+[Live menu](https://servezy-five.vercel.app/menu) · [Guest QR menu](https://servezy-five.vercel.app/menu?counter=1) · [60-second illustrated walkthrough](docs/servezy-demo.mp4)
+
+## How an order moves through Servezy
+
+```mermaid
+flowchart LR
+  QR[Counter QR] --> Menu[React menu and checkout]
+  Menu --> RPC[Supabase RPC]
+  RPC --> DB[PostgreSQL validates and stores the order]
+  DB --> Staff[Staff accepts order]
+  Staff --> Kitchen[Kitchen marks order ready]
+  Kitchen --> Counter[Counter records payment and collection]
+  DB --> Track[Customer tracks pickup]
+```
+
+React and TypeScript render the customer and staff interfaces. Supabase provides authentication and API access. PostgreSQL functions validate dish availability and add-on prices, enforce status transitions and permissions, and save order lines. Vercel hosts the frontend. The Menu Concierge ranks budget-friendly combinations using TypeScript rules. Pickup estimates use prep time, quantity, and the kitchen queue.
+
+## Interview demo
+
+1. Open the guest QR menu and customize a burger with extra cheese.
+2. Place the order and open its tracking page. An eligible unpaid order can be cancelled within the first 60 seconds, before preparation starts.
+3. On the staff dashboard, accept the order. Show the pickup estimate on the tracking page.
+4. Start preparation on the Kitchen board and mark the order ready.
+5. Record payment at the counter, then mark the order collected. For the portfolio GST example, open the printable sample invoice on the tracking page.
 
 ## Run locally
 
-1. Install the dependencies with `npm ci`.
-2. Copy `.env.example` to `.env`. Set the Supabase project URL to the project origin, such as `https://example.supabase.co`, and set its publishable key. Keep secret and service-role keys out of browser environment variables.
-3. Run `npm run dev` and open `http://localhost:5173`.
-4. Run `npm run build` for a production bundle and `npm run lint` for source checks.
+1. Use Node.js 22.12+ or a newer supported LTS and run `npm ci`.
+2. Apply the files in `supabase/migrations` in filename order and run `supabase/seed.sql` against a fresh development project.
+3. Copy `.env.example` to `.env` and set the development project's Supabase URL and publishable key.
+4. Run `npm run dev` and open `http://localhost:5173`.
+5. Run `npm test` for pickup workflow checks, `npm run lint` for source checks, and `npm run build` for a production bundle.
 
-## Database setup
+The tests apply the real SQL migrations to a disposable local PGlite database with minimal Supabase Auth and Storage fixtures. They cover guest pickup, server-side add-on pricing, cancellation and expiry, staff authorization, and collection after payment.
 
-For a fresh Supabase project, apply the files in `supabase/migrations` in filename order, then run `supabase/seed.sql`. The seed preserves the menu IDs used by Servezy's cart and food detail routes. The current hosted Servezy project already has these migrations applied through SQL Editor. Preserve that project's existing data when applying future migrations.
-
-The app's staff gate checks membership in `servezy_private.staff`. A database administrator grants membership by inserting the verified Supabase Auth user ID into that table. Grant it only to authorized staff because they can read customer order and delivery details.
-
-## Key routes
+## Routes
 
 | Route | Purpose |
 | --- | --- |
-| `/menu` | Browse the live menu |
-| `/login` | Sign in, create an account, or request password recovery |
-| `/reset-password` | Set a password after opening a valid recovery link |
-| `/profile` | Manage display name and optional delivery details |
-| `/orders` | View, track, reorder, or download a summary |
-| `/admin/orders` | Find orders and update fulfillment status |
-| `/admin/menu` | Manage categories, dish photos, and availability |
-| `/admin/sales` | View sales totals and daily breakdowns in India Standard Time |
+| `/menu` | Browse and customize dishes |
+| `/menu?counter=1` | Start a guest pickup order |
+| `/orders` | View and track account orders |
+| `/admin/orders` | Accept orders and record counter payment and collection |
+| `/admin/kitchen` | Start preparation and mark orders ready |
+| `/admin/menu` | Manage dishes and preparation times |
+| `/admin/tables` | Display, download, or print the counter QR |
 
-## Auth and hosting
-
-- Configure Supabase Auth with the development site URL `http://localhost:5173` and the login and recovery callback URLs used by the app: `/login`, `/login?next=checkout`, and `/reset-password`.
-- Public signup and recovery email delivery require an SMTP provider. The built-in sender is for project-team testing and has a shared email rate limit.
-- Google sign-in requires a Google OAuth web client and a matching Supabase Google provider configuration. Verify Google's audience setting before making sign-in available to customers.
-- Phone OTP requires a supported SMS provider. Twilio Verify upgrades are a billing decision.
-- When hosting the frontend, add its origin and callback URLs to Supabase and configure the host to serve `index.html` for application routes. Servezy's hosted database and a local frontend are separate deployments.
+For local staff access, a database administrator can add the authorized Supabase Auth user ID to `servezy_private.staff`. Configure Supabase Auth callbacks for the origins you use, including `/login`, `/login?next=checkout`, and `/reset-password`. Google sign-in uses the Supabase Google provider configuration. Use the publishable key in the browser.

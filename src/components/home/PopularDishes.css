@@ -1053,3 +1053,4 @@
 .food-container[hidden], .food-results-count[hidden] { display: none; }
 .food-menu-notice { max-width: 540px; margin: 16px auto; padding: 12px; text-align: center; color: #653d28; background: #fbf3eb; border-radius: 8px; }
 .food-menu-notice button { color: #763614; padding: 3px 6px; font: inherit; cursor: pointer; }
+.food-customize-button { width: fit-content; padding: .3rem 0; border: 0; background: transparent; color: #8b401d; text-decoration: underline; text-underline-offset: .2em; font: inherit; font-weight: 700; cursor: pointer; }

@@ -9,32 +9,25 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const counterIntentKey = "servezy-counter-auth-until";
   const nextParam = params.get("next");
-  const [counterCallback] = useState(() => {
+  const [staffCallback] = useState(() => {
     if (recoveryPage || nextParam || params.has("mode")) return false;
-    try { return Number(localStorage.getItem(counterIntentKey)) > Date.now(); } catch { return false; }
+    try {
+      return Number(sessionStorage.getItem("servezy-staff-auth-until")) > Date.now();
+    } catch { return false; }
   });
-  const counterLogin = nextParam === "counter" || counterCallback;
-  const next = counterLogin ? "/menu?counter=1" : nextParam === "checkout" ? "/checkout" : "/orders";
+  const counterLogin = !recoveryPage && nextParam === "counter";
+  const next = nextParam === "checkout" ? "/checkout" : staffCallback ? "/admin/login" : "/orders";
   const { session, staffAccess, recovering, finishRecovery } = useBackend();
+  useEffect(() => {
+    if (!staffCallback || !session || session.user.is_anonymous) return;
+    try { sessionStorage.removeItem("servezy-staff-auth-until"); } catch { /* State still remembers this sign-in. */ }
+  }, [staffCallback, session]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const returnUrl = new URL("/login", window.location.origin);
   if (next === "/checkout") returnUrl.searchParams.set("next", "checkout");
-
-  function rememberCounterReturn() {
-    if (counterLogin) {
-      try { localStorage.setItem(counterIntentKey, String(Date.now() + 30 * 60_000)); } catch { /* Same-tab sign-in still works. */ }
-    }
-  }
-
-  useEffect(() => {
-    if (counterLogin && session && !session.user.is_anonymous && !recovering) {
-      try { localStorage.removeItem(counterIntentKey); } catch { /* Storage may be disabled. */ }
-    }
-  }, [counterLogin, session, recovering]);
 
   async function runAuth(action: () => Promise<void>) {
     if (pending.current) return;
@@ -95,7 +88,6 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else {
-        rememberCounterReturn();
         const { data, error } = await supabase.auth.signUp({
           email, password,
           options: { emailRedirectTo: returnUrl.href, data: { full_name: formData.name.trim() } },
@@ -111,11 +103,11 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
   };
 
   const handleGoogleLogin = () => void runAuth(async () => {
-    rememberCounterReturn();
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnUrl.href } });
     if (error) throw error;
   });
 
+  if (counterLogin) return <Navigate to="/menu?counter=1" replace />;
   if (session === undefined) return <main className="login-page"><p role="status">Checking your session…</p></main>;
 
   if (recovering && session) return <main className="login-page"><div className="login-card account-card">
@@ -142,7 +134,7 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
     <button className="login-home-btn" onClick={() => navigate("/login?mode=forgot", { replace: true })}>Request a New Link</button>
   </div></main>;
 
-  if (counterLogin && session && !session.user.is_anonymous && !showForgotPassword) return <Navigate to={next} replace />;
+  if (staffCallback && session && !session.user.is_anonymous && !showForgotPassword) return <Navigate to={next} replace />;
 
   if (session && !session.user.is_anonymous && !showForgotPassword) return <main className="login-page"><div className="login-card account-card account-hub">
     <header className="account-hub-heading">
@@ -176,7 +168,7 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
             {showForgotPassword
               ? "ACCOUNT RECOVERY"
               : isLogin
-                ? (counterLogin ? "COUNTER ORDERING" : "WELCOME BACK")
+                ? "WELCOME BACK"
                 : "JOIN SERVEZY"}
           </span>
 
@@ -308,7 +300,7 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
                 disabled={busy}
                 onClick={handleGoogleLogin}
               >
-                <span className="login-google-icon">G</span>
+                <img className="login-google-icon" src="/google-signin.svg" alt="" width="18" height="18" />
                 Continue with Google
               </button>
             </>

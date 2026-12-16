@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import type { Food } from "./CartContext";
@@ -6,16 +6,27 @@ import { getProfile, profileChangedEvent, profilePhotoBucket } from "../services
 import { consumeRecoveryCallback, supabase } from "../services/supabase";
 
 async function loadMenu(): Promise<Food[]> {
-  const { data, error } = await supabase.from("dishes")
-    .select("id,name,description,price,rating,emoji,image,is_available,categories!inner(name)")
-    .order("id").overrideTypes<Array<Omit<Food, "category" | "isAvailable"> & {
+  const { data, error, status } = await supabase.from("dishes")
+    .select("id,name,description,price,rating,emoji,image,is_available,addons,categories!inner(name)")
+    .order("id").abortSignal(AbortSignal.timeout(8000)).overrideTypes<Array<Omit<Food, "category" | "isAvailable"> & {
       is_available: boolean;
       categories: { name: string };
     }>, { merge: false }>();
-  if (error) throw error;
+  if (error) throw Object.assign(error, { status });
   return data.map(({ categories, is_available, ...dish }) => ({
     ...dish, category: categories.name, isAvailable: is_available,
   }));
+}
+
+async function loadMenuWithRetry() {
+  try {
+    return await loadMenu();
+  } catch (error) {
+    const status = (error as { status?: number } | null)?.status;
+    if (status && status < 500 && status !== 408 && status !== 429) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    return loadMenu();
+  }
 }
 
 const BackendContext = createContext<{
@@ -80,16 +91,22 @@ export function BackendProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, [userId]);
 
-  async function refreshMenu() {
-    try {
-      const menu = await loadMenu();
+  const menuRequest = useRef<Promise<Food[] | null> | null>(null);
+
+  function refreshMenu() {
+    if (menuRequest.current) return menuRequest.current;
+    setMenuState((current) => current === "error" ? "loading" : current);
+    menuRequest.current = loadMenuWithRetry().then((menu) => {
       setDishes(menu);
       setMenuState("ready");
       return menu;
-    } catch {
+    }).catch(() => {
       setMenuState("error");
       return null;
-    }
+    }).finally(() => {
+      menuRequest.current = null;
+    });
+    return menuRequest.current;
   }
 
   useEffect(() => {

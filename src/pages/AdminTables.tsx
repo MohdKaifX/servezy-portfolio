@@ -16,17 +16,25 @@ export default function AdminTables() {
   }, [link]);
 
   return <section className="table-admin counter-qr-admin">
-    <header className="table-admin-heading"><h2>Counter QR</h2></header>
-    <aside className="table-qr" aria-label="Restaurant counter QR">
-      <h3>Servezy</h3>
-      {image && <img src={image} alt="Scan to order from Servezy" width="220" height="220" />}
-      {failed && <p role="alert">Could not generate the QR. Reload to try again.</p>}
-      <p className="table-qr-caption">Scan to order. Collect at the counter.</p>
+    <div className="counter-qr-controls">
+      <header className="table-admin-heading">
+        <h1>Counter QR</h1>
+        <p>Customers scan this code to browse the menu and place a pickup order.</p>
+      </header>
       <div className="staff-toolbar table-qr-actions">
+        <a className="table-qr-preview-link staff-button" href={link} target="_blank" rel="noreferrer">Preview menu <span aria-hidden="true">↗</span></a>
         {image && <><a className="staff-button" href={image} download="servezy-counter-qr.png">Download QR</a>
           <button type="button" onClick={() => window.print()}>Print QR</button></>}
-        <a className="table-qr-preview-link" href={link} target="_blank" rel="noreferrer">Preview Menu <span aria-hidden="true">↗</span></a>
       </div>
+    </div>
+    <div className="counter-qr-stage">
+    <aside className="table-qr" aria-label="Restaurant counter QR">
+      <h3>Servezy<span>.</span></h3>
+      {image && <img src={image} alt="Scan to order from Servezy" width="220" height="220" />}
+      {failed && <p role="alert">Could not generate the QR. Reload to try again.</p>}
+      {!image && !failed && <p role="status">Generating QR…</p>}
+      <p className="table-qr-caption">Scan to order</p>
     </aside>
+    </div>
   </section>;
 }
