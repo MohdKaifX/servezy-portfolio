@@ -2,17 +2,17 @@
 
 Servezy is a QR-based restaurant pickup app. Customers scan the counter QR, customize a dish, place an order, and track it until pickup. Staff accept orders, manage preparation, record payment at the counter, and mark orders collected.
 
-[Live menu](https://servezy-five.vercel.app/menu) · [Guest QR menu](https://servezy-five.vercel.app/menu?counter=1) · [60-second illustrated walkthrough](docs/servezy-demo.mp4)
+[Live menu](https://servezy-five.vercel.app/menu) · [Guest QR menu](https://servezy-five.vercel.app/menu?counter=1) · [Watch the 38-second pickup demo](docs/servezy-pickup.webm?raw=true)
 
 ## Pickup in action
 
-![A guest tracking preparation beside the kitchen ticket for the same order](docs/pickup-kitchen.png)
+[![Watch the pickup demo showing the guest and kitchen views side by side](docs/pickup-kitchen.png)](docs/servezy-pickup.webm?raw=true)
 
 A guest adds ₹30 extra cheese to a ₹149 burger. Staff accept the ₹179 order, prepare it and record counter payment. The guest bill and the sales dashboard agree on the amount after collection.
 
 [View the collected order and sales report](docs/pickup-sales.png)
 
-These screenshots use a temporary database seeded with sample orders. The two views are shown together for demonstration. Guests only see their own tracking page.
+The recording and screenshots use a temporary database with sample data and simulated sign-in. No real payment was taken. The two views are shown together for demonstration. Guests only see their own tracking page.
 
 ### Try it
 
