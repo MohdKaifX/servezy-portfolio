@@ -44,3 +44,29 @@
     & :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   }
 }
+
+@media screen {
+  html[data-theme="dark"] body:has(.navbar) .order-bill {
+    & :is(.order-bill-reference, .bill-pickup-eta, .bill-actual-total) {
+      background: #392b23;
+      color: var(--ink);
+      border-color: #a06e4c;
+    }
+    & .order-bill-reference strong {
+      background: #241d19;
+      color: #ffbd8c;
+    }
+    & .bill-actual-total td { color: #ffbd8c; }
+    & :is(.bill-cancel, th, td) { border-color: #655349; }
+    & :is(.order-tracking li, .bill-tracking-link span) { color: var(--muted); }
+    & .order-tracking li[aria-current="step"] { color: var(--accent); }
+    & .order-tracking li span { border-color: #d68854; }
+    & .pickup-menu-button {
+      background: #342d28;
+      color: #ffc69e;
+      border-color: #85614b;
+    }
+    & .bill-cancel button { color: #ffb4aa; }
+    & .pickup-menu-button:hover { background: #4b382d; }
+  }
+}
