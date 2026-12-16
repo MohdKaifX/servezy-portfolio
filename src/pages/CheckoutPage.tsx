@@ -84,7 +84,7 @@ function CheckoutPage() {
       sessionStorage.removeItem(storageKey);
       clearCart();
       const { trackingToken, ...publicBill } = bill;
-      navigate(trackingToken ? "/order-success#track=" + trackingToken : "/order-success", { replace: true, state: { bill: publicBill } });
+      navigate(trackingToken ? "/order-success#track=" + trackingToken : "/order-success", { replace: true, state: trackingToken ? null : { bill: publicBill } });
     } catch (error) {
       const message = error && typeof error === "object" && "message" in error ? String(error.message) : "Your order could not be placed.";
       setOrderError(message);

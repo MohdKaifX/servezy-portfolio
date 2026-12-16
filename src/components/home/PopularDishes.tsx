@@ -26,6 +26,17 @@ type PopularDishesProps = {
 
 type SortOption = "recommended" | "price-low" | "price-high" | "rating";
 
+function dishSources(image: string) {
+  if (!image?.startsWith("https://images.unsplash.com/photo-")) return undefined;
+  const url = new URL(image);
+  url.searchParams.set("auto", "format");
+  url.searchParams.set("q", "78");
+  return [240, 400, 600, 800].map(width => {
+    url.searchParams.set("w", String(width));
+    return url.href + " " + width + "w";
+  }).join(", ");
+}
+
 function FoodCard({
   food,
   index,
@@ -61,7 +72,10 @@ function FoodCard({
       }}
     >
       <div className="food-image">
-        <img src={food.image} alt={food.name} loading="lazy" />
+        <img src={food.image} alt={food.name} decoding="async"
+          srcSet={dishSources(food.image)}
+          sizes={compact ? "(max-width: 600px) 35vw, (max-width: 960px) 44vw, 30vw" : "(max-width: 600px) 90vw, (max-width: 960px) 44vw, 30vw"}
+          loading={compact && index === 0 ? "eager" : "lazy"} />
 
         {!compact && <span className="food-badge">
           {index === 0 ? "BESTSELLER" : "POPULAR"}

@@ -59,6 +59,11 @@ function Hero() {
 
         <img
           className="hero-food-image"
+          fetchPriority="high"
+          sizes="(max-width: 768px) 88vw, 44vw"
+          srcSet={[400, 640, 800, 1000].map(width =>
+            `https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=${width}&auto=format&fit=crop&q=80 ${width}w`
+          ).join(", ")}
           src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1000&auto=format&fit=crop&q=85"
           alt="Fresh and delicious cheeseburger"
         />

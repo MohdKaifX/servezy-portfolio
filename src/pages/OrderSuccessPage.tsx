@@ -28,7 +28,7 @@ export default function OrderSuccessPage() {
   const { hash, state } = useLocation();
   const token = new URLSearchParams(hash.slice(1)).get("track");
   const validToken = token !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token);
-  const initialBill = state?.bill as Bill | undefined;
+  const initialBill = hash ? undefined : state?.bill as Bill | undefined;
   const [result, setResult] = useState<{ token: string; bill?: Bill; error?: string }>();
   const [retry, setRetry] = useState(0);
   const [updated, setUpdated] = useState(0);
