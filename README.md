@@ -23,7 +23,19 @@ These screenshots use a temporary database seeded with sample orders. The two vi
 - Review fulfilled value by day, average fulfilled order value and item quantities under **Sales**. These figures describe completed orders and do not reconcile bank deposits.
 
 
-## How an order moves through Servezy
+## How Servezy Works
+
+1. Scan the counter QR code, browse the menu and customize your meal.
+2. Place your order and open the private tracking link.
+3. Staff accept the order and start preparing it in the kitchen.
+4. Check the estimated pickup time and see when your order is ready.
+5. Show your order reference, pay at the counter and collect your meal.
+
+You can cancel an eligible unpaid order within 60 seconds of placing it, before preparation starts.
+
+> **Sample invoice** — The printable sample illustrates GST calculations only. Use the order bill for the actual amount due.
+
+## System architecture
 
 ```mermaid
 flowchart LR
@@ -37,14 +49,6 @@ flowchart LR
 ```
 
 React and TypeScript render the customer and staff interfaces. Supabase provides authentication and API access. PostgreSQL functions validate dish availability and add-on prices, enforce status transitions and permissions, and save order lines. Vercel hosts the frontend. The Menu Concierge ranks budget-friendly combinations using TypeScript rules. Pickup estimates use prep time, quantity, and the kitchen queue.
-
-## Interview demo
-
-1. Open the guest QR menu and customize a burger with extra cheese.
-2. Place the order and open its tracking page. An eligible unpaid order can be cancelled within the first 60 seconds, before preparation starts.
-3. On the staff dashboard, accept the order. Show the pickup estimate on the tracking page.
-4. Start preparation on the Kitchen board and mark the order ready.
-5. Record payment at the counter, then mark the order collected. For the portfolio GST example, open the printable sample invoice on the tracking page.
 
 ## Run locally
 
