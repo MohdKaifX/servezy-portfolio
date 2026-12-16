@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node tests/pickup.cjs"
+    "test": "node --experimental-strip-types tests/recommendations.mjs && node tests/pickup.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

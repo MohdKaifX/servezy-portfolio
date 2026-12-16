@@ -4,6 +4,25 @@ Servezy is a QR-based restaurant pickup app. Customers scan the counter QR, cust
 
 [Live menu](https://servezy-five.vercel.app/menu) · [Guest QR menu](https://servezy-five.vercel.app/menu?counter=1) · [60-second illustrated walkthrough](docs/servezy-demo.mp4)
 
+## Pickup in action
+
+![A guest tracking preparation beside the kitchen ticket for the same order](docs/pickup-kitchen.png)
+
+A guest adds ₹30 extra cheese to a ₹149 burger. Staff accept the ₹179 order, prepare it and record counter payment. The guest bill and the sales dashboard agree on the amount after collection.
+
+[View the collected order and sales report](docs/pickup-sales.png)
+
+These screenshots use a temporary database seeded with sample orders. The two views are shown together for demonstration. Guests only see their own tracking page.
+
+### Try it
+
+- Scan the counter QR or copy its guest menu link from the staff workspace.
+- Open Menu Concierge and try **300 tak sasta combo** for the cheapest combination within ₹300, or **500 tak jodi** for exactly two dishes. Recommendations use local rules and menu descriptions. Confirm dietary needs with staff.
+- Switch the guest menu to dark mode with the moon button. The preference stays in this browser when storage is available.
+- Track pickup from the private order link. The page checks every eight seconds while visible and can be refreshed manually. Keep the tracking link private.
+- Review fulfilled value by day, average fulfilled order value and item quantities under **Sales**. These figures describe completed orders and do not reconcile bank deposits.
+
+
 ## How an order moves through Servezy
 
 ```mermaid
@@ -47,6 +66,7 @@ The tests apply the real SQL migrations to a disposable local PGlite database wi
 | `/admin/orders` | Accept orders and record counter payment and collection |
 | `/admin/kitchen` | Start preparation and mark orders ready |
 | `/admin/menu` | Manage dishes and preparation times |
-| `/admin/tables` | Display, download, or print the counter QR |
+| `/admin/tables` | Copy the menu link, download or print the counter QR |
+| `/admin/sales` | Review fulfilled value and popular dishes |
 
 For local staff access, a database administrator can add the authorized Supabase Auth user ID to `servezy_private.staff`. Configure Supabase Auth callbacks for the origins you use, including `/login`, `/login?next=checkout`, and `/reset-password`. Google sign-in uses the Supabase Google provider configuration. Use the publishable key in the browser.

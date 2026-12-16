@@ -31,8 +31,9 @@ export default function OrderSuccessPage() {
   const initialBill = state?.bill as Bill | undefined;
   const [result, setResult] = useState<{ token: string; bill?: Bill; error?: string }>();
   const [retry, setRetry] = useState(0);
+  const [updated, setUpdated] = useState(0);
   const [copied, setCopied] = useState("");
-  const [sampleInvoice, setSampleInvoice] = useState(true);
+  const [sampleInvoice, setSampleInvoice] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
@@ -59,13 +60,14 @@ export default function OrderSuccessPage() {
     const controller = new AbortController();
     let loading = false;
     async function refresh() {
-      if (loading || controller.signal.aborted || !token) return;
+      if (document.hidden || loading || controller.signal.aborted || !token) return;
       loading = true;
       try {
-        const { data, error } = await supabase.rpc("servezy_track_pickup", { p_token: token }).abortSignal(controller.signal);
+        const { data, error } = await supabase.rpc("servezy_track_pickup", { p_token: token }).abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]));
         if (error) throw error;
         if (!controller.signal.aborted) {
           setNow(Date.now());
+          if (data) setUpdated(Date.now());
           setResult((previous) => previous?.token === token && previous.bill?.status === "cancelled"
           ? previous : { token, bill: (data as Bill | null) ?? undefined,
             error: data ? undefined : "This tracking link could not be found." });
@@ -81,10 +83,12 @@ export default function OrderSuccessPage() {
       if (document.visibilityState === "visible") void refresh();
     }, 8000);
     document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       controller.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
     };
   }, [token, validToken, finished, retry]);
 
@@ -164,6 +168,9 @@ export default function OrderSuccessPage() {
         {status === "out_for_delivery" && <p>Collect your order at the counter. Show reference <strong>{bill.reference}</strong>.</p>}
         {current?.error && <p role="status">{current.error} <button type="button" className="pickup-menu-button" onClick={() => setRetry((count) => count + 1)}>Retry</button></p>}
         {validToken && <div className="bill-tracking-link">
+          {!finished && !current?.error && <button type="button" className="pickup-menu-button" onClick={() => setRetry((value) => value + 1)}>
+            Refresh status{updated > 0 && " · Last checked " + new Date(updated).toLocaleTimeString("en-IN")}
+          </button>}
           <button type="button" className="pickup-menu-button" onClick={() => void copyTrackingLink()}>Copy Private Tracking Link</button>
           <span role="status">{copied}</span>
         </div>}

@@ -655,6 +655,8 @@ export function AdminSales() {
   const [days, setDays] = useState(1);
   const { result, refresh } = useStaffData<Sales>("servezy_sales_period", { days, autoRefresh: true });
   const sales = result?.data;
+  const daily = [...(sales?.daily ?? [])].sort((a, b) => a.day.localeCompare(b.day));
+  const peak = Math.max(1, ...daily.map((day) => day.revenue));
   const highestQuantity = Math.max(1, ...(sales?.popular.map((dish) => dish.quantity) ?? []));
   return <section className="staff-sales" aria-labelledby="staff-sales-heading">
     <header className="staff-sales-header">
@@ -679,6 +681,15 @@ export function AdminSales() {
         <article className="staff-card"><h3>Orders fulfilled</h3><p>{sales.delivered}</p></article>
         <article className="staff-card staff-sales-value"><h3>Fulfilled order value</h3><p>{money.format(sales.revenue)}</p></article>
       </div>
+      {daily.length > 0 && <section className="staff-card sales-trend">
+        <h3>Fulfilled value by day</h3>
+        <p>Average fulfilled order · {sales.delivered ? money.format(sales.revenue / sales.delivered) : "—"}</p>
+        <div className="trend-bars" aria-hidden="true">
+          {daily.map((day) => <span key={day.day} title={day.day + " · " + money.format(day.revenue)}
+            style={{ height: (100 * day.revenue / peak) + "%" }} />)}
+        </div>
+        <div className="trend-dates"><span>{daily[0].day}</span>{daily.length > 1 && <span>{daily.at(-1)?.day}</span>}</div>
+      </section>}
       <div className="staff-sales-report">
       {sales.daily && <section className="staff-card">
         <h3 id="daily-sales-heading">Daily Breakdown</h3>

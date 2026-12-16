@@ -272,7 +272,7 @@
 .staff-sales-controls label { display: grid; gap: 5px; color: var(--staff-muted); font-size: .82rem; font-weight: 700; }
 .staff-sales-controls select, .staff-sales-controls button { min-height: 42px; }
 .staff-sales .staff-sales-metrics { gap: 12px; margin-block: 18px; }
-.staff-sales .staff-sales-metrics .staff-sales-value { background: #223149; border-color: #223149; color: #fff; }
+.staff-page .staff-sales .staff-sales-metrics .staff-sales-value { background: #223149; border-color: #223149; color: #fff; }
 .staff-sales-value h3 { color: #e0e9f5; }
 .staff-sales-metrics p { overflow-wrap: normal; }
 .staff-sales-report { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
@@ -449,3 +449,9 @@
   .staff-sales-metrics { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
   .staff-page .table-qr-actions > * { flex: 1 1 auto; }
 }
+
+.sales-trend { margin-bottom: 18px; }
+.trend-bars { height: 112px; display: flex; align-items: end; justify-content: center; gap: 4px; border-bottom: 1px solid #939fad; }
+.trend-bars span { flex: 1; max-width: 64px; background: #16806b; border-radius: 5px 5px 0 0; }
+.trend-bars span:hover { background: #d86024; }
+.trend-dates { display: flex; justify-content: space-between; margin-top: 6px; font-size: .8rem; }

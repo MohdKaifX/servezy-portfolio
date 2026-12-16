@@ -1,0 +1,46 @@
+.navbar .navbar-actions .theme-switch {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid #da976b; border-radius: 50%; font-size: 22px;
+  background: transparent; color: #a3430d; cursor: pointer;
+}
+@media (max-width: 430px) {
+  nav.navbar { padding-inline: 10px; gap: 5px; }
+  .navbar .navbar-actions { gap: 5px; }
+  .navbar .navbar-logo { font-size: 21px; }
+  .navbar .navbar-actions .theme-switch { width: 30px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bill-current-status, .trend-bars span { animation: reveal .32s ease-out; }
+  @keyframes reveal { from { opacity: .4; transform: translateY(4px); } }
+}
+@media screen {
+  html[data-theme="dark"]:has(.navbar) {
+    color-scheme: dark;
+    --surface: #252322;
+    --ink: #fff5ea;
+    --muted: #dbcdc0;
+    --accent: #ffa465;
+  }
+  html[data-theme="dark"] body:has(.navbar) {
+    background: #171615; color: var(--ink);
+    & :is(main, section, .menu-page, .hero, .cart-page, .checkout-page, .food-details-page, .order-success-page,
+      .login-page, .profile-page, .about-page, .contact-page, .popular-section) {
+      background-color: #171615; color: var(--ink);
+    }
+    & :is(.food-search, .table-order-actions button, .navbar, .navbar-links, .table-order-banner, .food-card, .cart-page-item, .cart-page-summary,
+      .checkout-form, .order-summary, .checkout-payment, .details-addons, .food-details-container,
+      .menu-assistant-tip, .menu-assistant-panel, .menu-assistant-body, .menu-assistant-input, .menu-assistant-results,
+      .login-card, .success-card, .contact-form-card, .review-card, .why-card, .category-card,
+      .floating-card, .order-bill-pickup, .pickup-checkout-note, .bill-tracking, input, select, textarea) {
+      background: var(--surface); color: var(--ink); border-color: #564a42;
+    }
+    & :is(h1,h2,h3,h4,legend,label,th,td,strong,.navbar-logo,.navbar-links a,.food-details-content,.cart-page-info) { color: var(--ink); }
+    & :is(p,small,.details-addons span,.checkout-item,.order-bill-meta) { color: var(--muted); }
+    & :is(.navbar a.active,.navbar-actions .theme-switch,.food-price,.details-addons strong,.bill-current-status,.checkout-total) { color: var(--accent); }
+    & :is(input,textarea)::placeholder { color: #c3b5ab; }
+    & :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  }
+}

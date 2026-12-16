@@ -5,6 +5,13 @@ export default function AdminTables() {
   const url = new URL("/menu?counter=1", import.meta.env.VITE_TABLE_QR_ORIGIN || window.location.origin);
   const link = url.href;
   const [image, setImage] = useState("");
+  const [notice, setNotice] = useState("");
+  async function copyMenu() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setNotice("Guest menu link copied");
+    } catch { setNotice(link); }
+  }
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -23,6 +30,8 @@ export default function AdminTables() {
       </header>
       <div className="staff-toolbar table-qr-actions">
         <a className="table-qr-preview-link staff-button" href={link} target="_blank" rel="noreferrer">Preview menu <span aria-hidden="true">↗</span></a>
+        <button type="button" onClick={copyMenu}>Copy menu link</button>
+        <span role="status" style={{ overflowWrap: "anywhere" }}>{notice}</span>
         {image && <><a className="staff-button" href={image} download="servezy-counter-qr.png">Download QR</a>
           <button type="button" onClick={() => window.print()}>Print QR</button></>}
       </div>

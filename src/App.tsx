@@ -1,28 +1,33 @@
-
 import { BrowserRouter, Navigate, Outlet, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 
 import { BackendProvider } from "./context/BackendContext";
 import { CounterOrderProvider } from "./context/TableOrderContext";
-import OrdersPage from "./pages/OrdersPage";
-import ProfilePage from "./pages/ProfilePage";
-import { AdminKitchen, AdminMenu, AdminOrders, AdminPage, AdminSales } from "./pages/AdminPage";
 
-import CheckoutPage from "./pages/CheckoutPage";
+
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
 import HomePage from "./pages/HomePage";
 import MenuPage from "./pages/MenuPage";
-import OrderSuccessPage from "./pages/OrderSuccessPage";
-import AboutPage from "./pages/AboutPage";
-import ContactPage from "./pages/ContactPage";
-import LoginPage from "./pages/LoginPage";
-import StaffLoginPage from "./pages/StaffLoginPage";
 import { CartProvider } from "./context/CartContext";
 import FoodDetailsPage from "./pages/FoodDetailsPage";
 import CartPage from "./pages/CartPage";
 
+
+const OrdersPage = lazy(() => import("./pages/OrdersPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const OrderSuccessPage = lazy(() => import("./pages/OrderSuccessPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const StaffLoginPage = lazy(() => import("./pages/StaffLoginPage"));
 const AdminTables = lazy(() => import("./pages/AdminTables"));
+const AdminPage = lazy(() => import("./pages/AdminPage").then(module => ({ default: module.AdminPage })));
+const AdminKitchen = lazy(() => import("./pages/AdminPage").then(module => ({ default: module.AdminKitchen })));
+const AdminOrders = lazy(() => import("./pages/AdminPage").then(module => ({ default: module.AdminOrders })));
+const AdminSales = lazy(() => import("./pages/AdminPage").then(module => ({ default: module.AdminSales })));
+const AdminMenu = lazy(() => import("./pages/AdminPage").then(module => ({ default: module.AdminMenu })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -53,6 +58,7 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
 
+        <Suspense fallback={<p role="status">Loading…</p>}>
         <Routes>
           <Route element={<CustomerLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -78,6 +84,7 @@ function App() {
             <Route path="sales" element={<AdminSales />} />
           </Route>
         </Routes>
+        </Suspense>
       </BrowserRouter>
       </CartProvider>
     </BackendProvider>

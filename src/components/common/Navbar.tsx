@@ -12,6 +12,13 @@ function Navbar() {
   const signedIn = Boolean(session && !session.user.is_anonymous);
   const { totalItems } = useCart();
   const navigate = useNavigate();
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try { localStorage.setItem("servezy-theme", theme); } catch { /* Session only */ }
+  }
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [signingOut, setSigningOut] = useState(false);
@@ -70,6 +77,8 @@ function Navbar() {
       </div>
 
       <div className="navbar-actions">
+        <button type="button" className="theme-switch" aria-label="Dark mode" title="Dark mode"
+          aria-pressed={dark} onClick={toggleTheme}>{dark ? "☀" : "☾"}</button>
         <button
           className="cart-button"
           onClick={() => {
