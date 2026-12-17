@@ -25,7 +25,7 @@ The recording and screenshots use a temporary database with sample data and simu
 
 ### Guest and staff tools
 
-- Tap a heart to save a favourite on this browser. Open **Favourites** on the menu to filter saved dishes. Anyone sharing that browser can see the same list.
+- Tap a heart to save a favourite on this browser. Choose **View** in the brief confirmation or open **Favourites** in the navigation to see saved dishes. Anyone sharing that browser can see the same list.
 - In **My Orders**, select **Order Again** to add available items at current prices. Review changed prices and skipped items in the cart before placing the order.
 - To install Servezy, open the browser menu and choose **Install app** or **Add to Home Screen** where supported. The offline page offers a retry. Browsing and ordering require a connection.
 - In **Orders**, enable **Order sound** and listen for the test chime. Keep the first page of **All orders** visible without a search. A new pending pickup triggers a chime on refresh. Leaving the page turns alerts off.
@@ -33,7 +33,7 @@ The recording and screenshots use a temporary database with sample data and simu
 
 ## How Servezy Works
 
-1. Scan the counter QR code, browse the menu and customize your meal.
+1. Scan the counter QR code, browse the menu and tap **Add**. Choose any available add-ons before adding a customizable dish to the cart.
 2. Place your order and open the private tracking link.
 3. Staff accept the order and start preparing it in the kitchen.
 4. Check the estimated pickup time and see when your order is ready.
@@ -66,7 +66,7 @@ React and TypeScript render the customer and staff interfaces. Supabase provides
 4. Run `npm run dev` and open `http://localhost:5173`.
 5. Run `npm test` for pickup workflow checks, `npm run lint` for source checks, and `npm run build` for a production bundle.
 
-The tests apply the real SQL migrations to a disposable local PGlite database with minimal Supabase Auth and Storage fixtures. They cover guest pickup, server-side add-on pricing, cancellation and expiry, staff authorization, and collection after payment.
+The tests apply the real SQL migrations to a disposable local PGlite database with minimal Supabase Auth and Storage fixtures. They cover guest pickup, server-side add-on pricing, cancellation and expiry, staff authorization, sold-out checkout and collection after payment. GitHub Actions runs these checks on pushes and pull requests targeting main.
 
 ## Routes
 
@@ -77,7 +77,7 @@ The tests apply the real SQL migrations to a disposable local PGlite database wi
 | `/orders` | View and track account orders |
 | `/admin/orders` | Accept orders and record counter payment and collection |
 | `/admin/kitchen` | Start preparation and mark orders ready |
-| `/admin/menu` | Manage dishes and preparation times |
+| `/admin/menu` | Manage dishes, preparation times and sold-out availability |
 | `/admin/tables` | Copy the menu link, download or print the counter QR |
 | `/admin/sales` | Review fulfilled value and popular dishes |
 

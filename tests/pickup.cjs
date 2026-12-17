@@ -69,6 +69,18 @@ const root=path.join(__dirname, "..", "supabase");
     assert.equal(other.token, null);
     await assert.rejects(query("select servezy_staff_orders(0, 'all')"), /Staff access required/);
     await assert.rejects(accept(), /Staff access required/);
+    const setAvailability = (available) => query("select servezy_set_dish_availability(1, $1)", [available]);
+    await assert.rejects(setAvailability(false), /Staff access required/);
+    await signAs(staff);
+    await setAvailability(false);
+    await db.exec("reset role; set role anon");
+    await assert.rejects(place(cheese, 179), /no longer available/);
+    await db.exec("reset role; set role authenticated");
+    await signAs(staff);
+    await setAvailability(true);
+    await db.exec("reset role; set role anon");
+    assert.equal(Number((await place(cheese, 179)).total), 179);
+    await db.exec("reset role; set role authenticated");
     await signAs(staff);
     await accept();
     await transition("placed", "preparing");
@@ -78,7 +90,7 @@ const root=path.join(__dirname, "..", "supabase");
     await transition("out_for_delivery", "delivered");
     const [{bill}] = await query("select servezy_track_pickup($1) as bill", [order.trackingToken]);
     assert.equal(bill.status, "delivered");
-    console.log("PASS: guest checkout, add-on pricing, cancellation window, staff access and paid collection");
+    console.log("PASS: guest checkout, add-on pricing, cancellation window, staff access, sold-out checkout and paid collection");
   } finally {
     await db.close();
   }

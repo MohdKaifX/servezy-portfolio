@@ -1053,7 +1053,6 @@
 .food-container[hidden], .food-results-count[hidden] { display: none; }
 .food-menu-notice { max-width: 540px; margin: 16px auto; padding: 12px; text-align: center; color: #653d28; background: #fbf3eb; border-radius: 8px; }
 .food-menu-notice button { color: #763614; padding: 3px 6px; font: inherit; cursor: pointer; }
-.food-customize-button { width: fit-content; padding: .3rem 0; border: 0; background: transparent; color: #8b401d; text-decoration: underline; text-underline-offset: .2em; font: inherit; font-weight: 700; cursor: pointer; }
 
 .food-card .save-dish, .popular-section .saved-filter {
   background: #fff8f1; color: #9c321b; border: 1px solid #e1b698; cursor: pointer;
@@ -1063,3 +1062,28 @@
 .food-card .save-dish[aria-pressed=true], .popular-section .saved-filter[aria-pressed=true] {
   background: #ac391c; color: white; border-color: #ac391c;
 }
+
+.favourites-notice {
+  position: fixed;
+  z-index: 10001;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom)) 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .35rem .4rem .35rem .55rem;
+  border: 1px solid #47505e;
+  border-radius: .75rem;
+  background: #252a32;
+  color: #fff;
+  box-shadow: 0 5px 20px #0003;
+  font: 600 .875rem/1.35 system-ui;
+}
+.favourites-notice--above-cart { bottom: max(7rem, calc(env(safe-area-inset-bottom) + 5.75rem)); }
+.favourites-notice-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: #58392e; color: #ffd0b2; }
+.favourites-notice a { padding: .3rem .5rem; border-radius: .35rem; background: #3c4552; color: #ffe1cd; text-decoration: none; }
+.favourites-notice a:hover { background: #4c5868; }
+.favourites-notice button { flex: 0 0 34px; min-height: 36px; border: 0; background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; }
+.favourites-notice :is(a, button):focus-visible { outline: 2px solid #ffd0b2; outline-offset: 2px; }

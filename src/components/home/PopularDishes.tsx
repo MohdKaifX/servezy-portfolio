@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useBackend } from "../../context/BackendContext";
 import type { Food } from "../../context/CartContext";
@@ -53,7 +53,14 @@ function FoodCard({
 }: FoodCardProps) {
   const [justAdded, setJustAdded] = useState(false);
 
+  const hasAddons = Boolean(food.addons?.length);
+
   const handleAdd = () => {
+    if (hasAddons) {
+      onViewDetails(food.id);
+      return;
+    }
+
     onAddToCart(food);
     setJustAdded(true);
 
@@ -102,10 +109,6 @@ function FoodCard({
         <div className="food-category">{food.category}</div>
         <h3>{food.name}</h3>
         <p>{food.description}</p>
-        {food.isAvailable && Boolean(food.addons?.length) && <button type="button" className="food-customize-button" onClick={(event) => {
-          event.stopPropagation();
-          onViewDetails(food.id);
-        }}>Customize</button>}
 
         <div className="food-bottom">
           <div className="food-price">
@@ -121,7 +124,7 @@ function FoodCard({
             >
               Out of Stock
             </button>
-          ) : quantity === 0 ? (
+          ) : quantity === 0 || hasAddons ? (
             <button
               type="button"
               className={`add-food-btn ${justAdded ? "added" : ""}`}
@@ -176,7 +179,21 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [onlySaved, setOnlySaved] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const onlySaved = showFilters && params.get("favourites") === "1";
+  const [saveNotice, setSaveNotice] = useState<{ saved: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!saveNotice) return;
+    const timer = window.setTimeout(() => setSaveNotice(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [saveNotice]);
+  function setOnlySaved(enabled: boolean) {
+    const next = new URLSearchParams(params);
+    if (enabled) next.set("favourites", "1");
+    else next.delete("favourites");
+    setParams(next);
+  }
   const [localOnly, setLocalOnly] = useState(false);
   const [saved, setSaved] = useState<number[]>(() => {
     try {
@@ -185,7 +202,9 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
     } catch { return []; }
   });
   function toggleSaved(id: number) {
-    const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
+    const removing = saved.includes(id);
+    const next = removing ? saved.filter(value => value !== id) : [...saved, id];
+    setSaveNotice({ saved: !removing });
     setSaved(next);
     try { localStorage.setItem("servezy-favourites", JSON.stringify(next)); }
     catch { setLocalOnly(true); }
@@ -215,7 +234,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
       .toLowerCase()
       .includes(searchTerm.toLowerCase().trim());
 
-    return matchesCategory && matchesSearch && (!onlySaved || saved.includes(food.id));
+    return onlySaved ? saved.includes(food.id) : matchesCategory && matchesSearch;
   });
 
   const sortedDishes = [...filteredDishes].sort((a, b) => {
@@ -243,6 +262,12 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
 
   return (
     <section className="popular-section">
+      {saveNotice && <div className={cartItems.length ? "favourites-notice favourites-notice--above-cart" : "favourites-notice"}>
+        <span className="favourites-notice-icon" aria-hidden="true">{saveNotice.saved ? "♥" : "♡"}</span>
+        <span role="status">{saveNotice.saved ? "Saved to Favourites" : "Removed from Favourites"}</span>
+        {saveNotice.saved && !onlySaved && <Link to="/menu?favourites=1" onClick={() => setSaveNotice(null)}>View</Link>}
+        <button type="button" aria-label="Dismiss favourites message" onClick={() => setSaveNotice(null)}>×</button>
+      </div>}
       {!compact && <div className="popular-heading">
         <span className="popular-tag">
           {showFilters ? "EXPLORE OUR COLLECTION" : "OUR SPECIALS"}
@@ -261,7 +286,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
 
       {showFilters && (
         <>
-          <div className="food-search">
+          {!onlySaved && <div className="food-search">
             <span>🔍</span>
 
             <input
@@ -282,17 +307,23 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
                 ✕
               </button>
             )}
-          </div>
+          </div>}
 
           <button type="button" className="saved-filter" aria-pressed={onlySaved}
-            onClick={() => setOnlySaved(!onlySaved)}>♥ Favourites ({dishes.filter(d => saved.includes(d.id)).length})</button>
+            onClick={() => {
+              if (!onlySaved) {
+                selectCategory("All");
+                setSearchTerm("");
+              }
+              setOnlySaved(!onlySaved);
+            }}>♥ Favourites ({dishes.filter(d => saved.includes(d.id)).length})</button>
           {onlySaved && !saved.length && <p role="status">Tap a heart to save a dish on this device.</p>}
           {localOnly && <p role="status">Storage unavailable. Favourites will reset when you leave this page.</p>}
-          <FoodFilters
+          {!onlySaved && <FoodFilters
             categories={categories}
             selectedCategory={selectedCategory}
             onCategoryChange={selectCategory}
-          />
+          />}
 
           <div className={compact ? "table-menu-options" : undefined}>
           <div className="food-sort">

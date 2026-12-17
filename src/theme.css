@@ -26,7 +26,7 @@
   }
   html[data-theme="dark"] body:has(.navbar) {
     background: #171615; color: var(--ink);
-    & :is(main, section, .menu-page, .hero, .cart-page, .checkout-page, .food-details-page, .order-success-page,
+    & :is(main, section:where(:not(.menu-assistant)), .menu-page, .hero, .cart-page, .checkout-page, .food-details-page, .order-success-page,
       .login-page, .profile-page, .about-page, .contact-page, .popular-section) {
       background-color: #171615; color: var(--ink);
     }

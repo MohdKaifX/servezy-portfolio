@@ -1,7 +1,7 @@
 
 import { useRef, useState } from "react";
 import { useCart } from "../../context/CartContext";
-import { useNavigate, NavLink } from "react-router-dom";
+import { useNavigate, Link, NavLink } from "react-router-dom";
 import "./Navbar.css";
 import { useBackend } from "../../context/BackendContext";
 import { supabase } from "../../services/supabase";
@@ -63,6 +63,7 @@ function Navbar() {
       <div id="servezy-nav-links" className={`navbar-links ${menuOpen ? "show" : ""}`}>
         <NavLink to="/" onClick={closeMenu}>Home</NavLink>
         <NavLink to="/menu" onClick={closeMenu}>Menu</NavLink>
+        <Link to="/menu?favourites=1" onClick={closeMenu}>Favourites <span aria-hidden="true">♥</span></Link>
         <NavLink to="/about" onClick={closeMenu}>About</NavLink>
         <NavLink to="/contact" onClick={closeMenu}>Contact</NavLink>
         {signedIn && <section className="navbar-mobile-account" aria-label="Account">
