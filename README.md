@@ -25,7 +25,7 @@ The recording and screenshots use a temporary database with sample data and simu
 
 ### Guest and staff tools
 
-- Tap a heart to save a favourite on this browser. Choose **View** in the brief confirmation or open **Favourites** in the navigation to see saved dishes. Anyone sharing that browser can see the same list.
+- Tap a heart to save a favourite on this browser. Choose **View** in the brief confirmation or open **Favourites** on the menu to see saved dishes. Anyone sharing that browser can see the same list.
 - In **My Orders**, select **Order Again** to add available items at current prices. Review changed prices and skipped items in the cart before placing the order.
 - To install Servezy, open the browser menu and choose **Install app** or **Add to Home Screen** where supported. The offline page offers a retry. Browsing and ordering require a connection.
 - In **Orders**, enable **Order sound** and listen for the test chime. Keep the first page of **All orders** visible without a search. A new pending pickup triggers a chime on refresh. Leaving the page turns alerts off.
