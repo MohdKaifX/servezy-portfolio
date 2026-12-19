@@ -353,7 +353,7 @@ function OrderAlert({ orders, active }: { orders?: StaffOrder[] | null; active: 
       setFailed(false);
     } catch { setFailed(true); }
   }
-  return <div>
+  return <div className="staff-order-alert">
     <button type="button" aria-pressed={enabled} onClick={toggle}>
       Order sound · {enabled ? "On" : "Off"}
     </button>
@@ -384,7 +384,7 @@ export function AdminOrders() {
   }
 
   return <section>
-    <div className="staff-toolbar staff-menu-filters staff-section-heading">
+    <div className="staff-toolbar staff-menu-filters staff-section-heading staff-orders-heading">
       <h2>Orders</h2>
       <OrderAlert orders={result?.data} active={!offset && !orderId && statusFilter === "all"} />
       <label>Order status<select disabled={Boolean(orderId)} value={statusFilter} onChange={(event) => {

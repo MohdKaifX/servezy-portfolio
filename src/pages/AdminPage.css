@@ -455,3 +455,87 @@
 .trend-bars span { flex: 1; max-width: 64px; background: #16806b; border-radius: 5px 5px 0 0; }
 .trend-bars span:hover { background: #d86024; }
 .trend-dates { display: flex; justify-content: space-between; margin-top: 6px; font-size: .8rem; }
+
+/* Keep controls on a shared bottom edge, including fields with labels. */
+@media screen {
+  .staff-page :is(.staff-menu-filters, .staff-pay-entry, .staff-sales-controls) {
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .staff-page :is(.staff-menu-filters, .staff-pay-entry, .staff-sales-controls)
+    :is(select, input:not([type="checkbox"]), button) {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  .staff-page :is(.staff-menu-filters, .staff-pay-entry, .staff-sales-controls) label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .staff-orders-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(10rem, 14rem) auto;
+    align-items: end;
+  }
+  .staff-orders-heading h2 {
+    align-self: center;
+    margin: 0;
+  }
+  .staff-order-alert {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+  }
+  .staff-order-alert small, .staff-order-alert [role="status"] {
+    order: -1;
+    max-width: 22ch;
+    color: var(--staff-muted);
+    font-size: .75rem;
+    line-height: 1.3;
+  }
+  .staff-orders-heading select { width: 100%; }
+  .staff-orders-heading > button { white-space: nowrap; }
+
+  .staff-page .staff-menu-filters:not(.staff-section-heading) label {
+    flex: 1 1 11rem;
+  }
+  .staff-page .staff-search-form label { flex: 1 1 18rem; }
+  .staff-page .staff-menu-filters input,
+  .staff-page .staff-menu-filters select { width: 100%; }
+  .staff-page .staff-order-actions > :is(button, a) { min-height: 44px; }
+  .staff-page .staff-pay-entry select { width: 100%; }
+
+  @media (max-width: 1050px) {
+    .staff-orders-heading { grid-template-columns: minmax(0, 1fr) minmax(8rem, 1fr) auto; }
+    .staff-orders-heading h2 { grid-column: 1 / -1; }
+  }
+  @media (max-width: 610px) {
+    .staff-orders-heading { grid-template-columns: minmax(0, 1fr) auto; }
+    .staff-orders-heading .staff-order-alert { grid-column: 1 / -1; }
+    .staff-order-alert small, .staff-order-alert [role="status"] { max-width: none; }
+    .staff-page :is(.staff-search-form, .staff-pay-entry, .staff-sales-controls) { width: 100%; }
+    .staff-page :is(.staff-search-form, .staff-pay-entry, .staff-sales-controls) label { flex: 1 1 12rem; }
+    .staff-page :is(.staff-search-form, .staff-pay-entry, .staff-sales-controls) button { flex: 1 1 auto; }
+  }
+}
+
+@media screen {
+  .staff-page .staff-section-heading button,
+  .staff-page .staff-kitchen-action button { min-height: 44px; }
+}
+
+@media screen and (max-width: 610px) {
+  .staff-sales-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .staff-sales-controls label {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .staff-sales-controls select { width: 100%; }
+}
