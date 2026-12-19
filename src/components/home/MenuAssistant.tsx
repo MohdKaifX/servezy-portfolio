@@ -28,7 +28,7 @@ export default function MenuAssistant() {
     setAdded(null);
   }
 
-  return <section className={`menu-assistant${cartItems.length ? " menu-assistant--with-cart" : ""}`} aria-label="Menu Concierge" onKeyDown={(event) => {
+  return <section className="menu-assistant" aria-label="Menu Concierge" onKeyDown={(event) => {
     if (open && event.key === "Escape") {
       setOpen(false);
       event.currentTarget.querySelector<HTMLButtonElement>(".menu-assistant-launcher")?.focus();
