@@ -252,3 +252,22 @@
 @media (max-width: 600px) {
   .menu-assistant-panel { max-width: calc(100vw - 3rem); }
 }
+
+@media screen {
+  html:not([data-theme="dark"]) body:has(.navbar) .navbar-actions .navbar-profile-button {
+    background: #fff;
+    color: #753817;
+    border-color: #ecd3c0;
+  }
+  html:not([data-theme="dark"]) body:has(.navbar) .navbar-actions .navbar-profile-button:hover {
+    background: #fff0e4;
+  }
+  html[data-theme="dark"] body:has(.navbar) .navbar-actions .navbar-profile-button {
+    background: var(--surface-raised);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  html[data-theme="dark"] body:has(.navbar) .navbar-actions .navbar-profile-button:hover {
+    background: #45362e;
+  }
+}
