@@ -8,17 +8,14 @@ function MenuPage() {
   const { counter } = useCounterOrder();
   if (counter) {
     return <main className="menu-page table-menu-page">
-      <header className="table-menu-heading"><h1>Menu</h1></header>
-      <MenuAssistant />
+      <header className="table-menu-heading"><h1>Menu</h1><MenuAssistant /></header>
       <PopularDishes showFilters compact />
     </main>;
   }
 
   return (
     <main className="menu-page table-menu-page">
-      <header className="table-menu-heading"><h1>Menu</h1></header>
-
-      <MenuAssistant />
+      <header className="table-menu-heading"><h1>Menu</h1><MenuAssistant /></header>
       <PopularDishes showFilters compact />
     </main>
   );

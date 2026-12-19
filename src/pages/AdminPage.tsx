@@ -669,7 +669,7 @@ export function AdminMenu() {
       <h2>Menu</h2>
       <button className="staff-primary" disabled={!menu?.categories.length || busy} onClick={() => {
         const category = menu?.categories.find((item) => item.is_visible) ?? menu?.categories[0];
-        if (category) setDraft({ id: null, category_id: category.id, name: "", description: "", price: 0,
+        if (category) setDraft({ id: null, category_id: category.id, name: "", description: "", price: Number.NaN,
           image: "", emoji: "🍽️", rating: "0", is_available: false, is_visible: false, prep_minutes: 10, dietary_label: "unverified", ingredients: "", allergen_notes: "" });
         selectPhoto(undefined);
       }}>Add Dish</button>
@@ -685,7 +685,7 @@ export function AdminMenu() {
       <label>Category<select value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: Number(e.target.value) })}>
         {menu.categories.map((c) => <option value={c.id} key={c.id}>{c.name}{c.is_visible ? "" : " (hidden)"}</option>)}
       </select></label>
-      <label>Price in ₹<input required type="number" min={draft.is_available || draft.is_visible ? "0.01" : "0"} max="99999999.99" step="0.01" value={Number.isFinite(draft.price) ? draft.price : ""} onChange={(e) => setDraft({ ...draft, price: e.target.valueAsNumber })} /></label>
+      <label>Price in ₹<input required type="number" min={draft.is_available || draft.is_visible ? "0.01" : "0"} max="99999999.99" step="0.01" value={Number.isFinite(draft.price) ? draft.price : ""} onChange={(e) => setDraft({ ...draft, price: e.target.valueAsNumber })} /><small>Enter a positive price to publish or make available. Zero is allowed for hidden drafts only.</small></label>
       <label>Dietary label<select value={draft.dietary_label ?? "unverified"} onChange={e => setDraft({ ...draft, dietary_label: e.target.value })}>
         <option value="unverified">Not verified</option><option value="vegetarian">Vegetarian</option>
         <option value="non-vegetarian">Non-vegetarian</option><option value="vegan">Vegan</option>
