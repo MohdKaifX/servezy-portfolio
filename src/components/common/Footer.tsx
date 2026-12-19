@@ -47,9 +47,8 @@ function Footer() {
 
         <div className="footer-contact">
           <h3>Contact Us</h3>
-          <a href="mailto:support@servezy.com">✉ support@servezy.com</a>
-          <a href="tel:+919876543210">☎ +91 98765 43210</a>
-          <p>⌖ India</p>
+          <Link to="/contact">Contact & pickup information</Link>
+          <p>Portfolio demo · No physical restaurant</p>
         </div>
       </div>
 

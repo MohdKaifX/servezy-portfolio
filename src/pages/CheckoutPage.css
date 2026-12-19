@@ -378,3 +378,13 @@
 .checkout-payment span { font-size: .8rem; font-weight: 600; }
 .checkout-payment strong { font-size: 1rem; }
 .checkout-payment p { margin: 0; color: #665248; font-size: .88rem; line-height: 1.45; }
+
+.checkout-container { grid-template-areas: "form summary"; }
+.checkout-container .checkout-form { grid-area: form; }
+.checkout-container .order-summary { grid-area: summary; }
+.checkout-price-breakdown { display: grid; gap: .55rem; margin-top: 1rem; font-size: .9rem; }
+.checkout-price-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.checkout-estimate { margin-top: 1rem; }
+@media (max-width: 768px) {
+  .checkout-container { grid-template-areas: "summary" "form"; }
+}

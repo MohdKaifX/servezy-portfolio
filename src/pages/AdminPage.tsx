@@ -45,6 +45,7 @@ type StaffOrder = {
   acceptance?: "pending" | "accepted" | "rejected" | null;
   payment_method?: "cash" | "upi" | null;
   paid_at?: string | null;
+  is_test?: boolean;
   pickup_at?: string | null;
   estimated_pickup_from?: string | null;
   estimated_pickup_until?: string | null;
@@ -75,6 +76,9 @@ type Dish = {
   is_available: boolean;
   prep_minutes: number;
   is_visible: boolean;
+  dietary_label?: string;
+  ingredients?: string;
+  allergen_notes?: string;
 };
 type MenuStatus = "all" | "available" | "sold-out" | "hidden";
 
@@ -91,18 +95,20 @@ type Sales = {
 
 function useStaffData<T>(
   procedure: string,
-  { offset, autoRefresh = false, status, orderId, days, refreshVersion }: {
+  { offset, autoRefresh = false, status, orderId, days, firstDate, lastDate, refreshVersion }: {
     offset?: number;
     autoRefresh?: boolean;
     status?: StaffOrderFilter;
     orderId?: string;
     days?: number;
+    firstDate?: string;
+    lastDate?: string;
     refreshVersion?: number;
   } = {},
 ) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
-    offset?: number; status?: StaffOrderFilter; orderId?: string; days?: number; data: T | null; error: string;
+    offset?: number; status?: StaffOrderFilter; orderId?: string; days?: number; firstDate?: string; lastDate?: string; data: T | null; error: string;
   }>();
 
   useEffect(() => {
@@ -114,14 +120,14 @@ function useStaffData<T>(
       try {
         const query = orderId
           ? (orderId.length === 8 ? supabase.rpc("servezy_staff_find_pickup_reference", { p_reference: orderId }) : supabase.rpc("servezy_staff_find_order", { p_order_id: orderId }))
-          : supabase.rpc(procedure, days !== undefined ? { p_days: days }
+          : supabase.rpc(procedure, firstDate && lastDate ? { p_first: firstDate, p_last: lastDate } : days !== undefined ? { p_days: days }
             : offset !== undefined ? { p_offset: offset, p_status: status } : undefined);
         const { data, error } = await query.abortSignal(controller.signal);
         if (!controller.signal.aborted) {
-          setResult({ offset, status, orderId, days, data: (data ?? null) as T | null, error: error?.message ?? "" });
+          setResult({ offset, status, orderId, days, firstDate, lastDate, data: (data ?? null) as T | null, error: error?.message ?? "" });
         }
       } catch {
-        if (!controller.signal.aborted) setResult({ offset, status, orderId, days, data: null, error: "Connection failed." });
+        if (!controller.signal.aborted) setResult({ offset, status, orderId, days, firstDate, lastDate, data: null, error: "Connection failed." });
       } finally {
         loading = false;
       }
@@ -134,10 +140,10 @@ function useStaffData<T>(
       controller.abort();
       window.clearInterval(timer);
     };
-  }, [procedure, offset, revision, autoRefresh, status, orderId, days, refreshVersion]);
+  }, [procedure, offset, revision, autoRefresh, status, orderId, days, firstDate, lastDate, refreshVersion]);
 
   return {
-    result: result && result.offset === offset && result?.status === status && result?.orderId === orderId && result?.days === days ? result : undefined,
+    result: result && result.offset === offset && result?.status === status && result?.orderId === orderId && result?.days === days && result?.firstDate === firstDate && result?.lastDate === lastDate ? result : undefined,
     refresh: () => setRevision((value) => value + 1),
   };
 }
@@ -270,19 +276,30 @@ const kitchenLanes = [
   { status: "preparing", label: "Preparing", empty: "Nothing is being prepared." },
   { status: "out_for_delivery", label: "Ready for Pickup", empty: "No orders waiting at the counter." },
 ] as const;
+const kitchenDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const kitchenTime = new Intl.DateTimeFormat("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" });
 
 function KitchenLane({ status, label, empty, refreshVersion, refreshBoard }: typeof kitchenLanes[number] & {
   refreshVersion: number; refreshBoard: () => void;
 }) {
   const [offset, setOffset] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const { result } = useStaffData<KitchenTicket[]>("servezy_staff_kitchen", { offset, status, autoRefresh: true, refreshVersion });
   return <section className="staff-kitchen-lane" aria-label={label}>
     <h3>{label}</h3>
     {!result ? <p role="status">Loading…</p> : result.error ? <p role="alert">{result.error}</p> : <>
       {!result.data?.length && <p className="staff-kitchen-empty">{offset ? "No orders on this page." : empty}</p>}
       {result.data?.slice(0, 25).map((order) => <article className="staff-card staff-kitchen-card" key={order.id}>
-        <header className="staff-card-heading"><h4>#{order.id.slice(0, 8).toUpperCase()}</h4><time dateTime={order.created_at}>{kitchenTime.format(new Date(order.created_at))} IST</time></header>
+        <header className="staff-card-heading"><h4>#{order.id.slice(0, 8).toUpperCase()}</h4><time dateTime={order.created_at}>{kitchenDate.format(new Date(order.created_at))} IST</time></header>
+        <p className="staff-kitchen-age">Placed {Math.max(0, Math.floor((now - new Date(order.created_at).getTime()) / 60_000)) >= 60
+          ? `${Math.floor((now - new Date(order.created_at).getTime()) / 3_600_000)}h ago`
+          : `${Math.max(0, Math.floor((now - new Date(order.created_at).getTime()) / 60_000))}m ago`}</p>
+        {now - new Date(order.pickup_at || order.created_at).getTime() > 3_600_000 &&
+          <p className="staff-kitchen-instructions"><strong>Check old order</strong> Confirm it is still required before preparation.</p>}
         <p>{order.is_counter ? "Counter pickup" : "Takeaway"} · {order.pickup_at
           ? new Date(order.pickup_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST" : "As soon as ready"}</p>
         {status !== "out_for_delivery" && order.estimated_pickup_from && order.estimated_pickup_until &&
@@ -368,7 +385,24 @@ export function AdminOrders() {
   const [search, setSearch] = useState("");
   const [orderId, setOrderId] = useState("");
   const [searchError, setSearchError] = useState("");
+  const [testOrderBusy, setTestOrderBusy] = useState<string>();
+  const [testOrderError, setTestOrderError] = useState("");
   const { result, refresh } = useStaffData<StaffOrder[]>("servezy_staff_orders", { offset, autoRefresh: true, status: statusFilter, orderId });
+
+  async function changeTestStatus(order: StaffOrder) {
+    const isTest = !order.is_test;
+    setTestOrderBusy(order.id);
+    setTestOrderError("");
+    try {
+      const { error } = await supabase.rpc("servezy_set_test_order", { p_id: order.id, p_test: isTest });
+      if (error) throw error;
+      refresh();
+    } catch {
+      setTestOrderError("Could not update reporting status. Try again.");
+    } finally {
+      setTestOrderBusy(undefined);
+    }
+  }
 
   function searchOrders(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -411,6 +445,7 @@ export function AdminOrders() {
       }}>Clear Search</button>}
     </form>
     {searchError && <p className="staff-notice" role="alert">{searchError}</p>}
+    {testOrderError && <p className="staff-notice" role="alert">{testOrderError}</p>}
     {!result ? <p className="staff-notice" role="status">Loading orders…</p> :
       result.error ? <p className="staff-notice" role="alert">{result.error}</p> :
       <>
@@ -421,6 +456,9 @@ export function AdminOrders() {
               <div><h3>{order.is_counter ? "Counter pickup" : order.table_label ?? order.customer_name}</h3><time dateTime={order.created_at}>{new Date(order.created_at).toLocaleString("en-IN")}</time></div>
               <strong className="staff-order-total">{money.format(order.total)}</strong>
             </header>
+            {order.is_test && <p className="staff-payment-tag">Test order · excluded from reports</p>}
+            <div className="staff-toolbar staff-reporting-action"><button type="button" disabled={Boolean(testOrderBusy)}
+              onClick={() => void changeTestStatus(order)}>{order.is_test ? "Include in reports" : "Mark as test order"}</button></div>
             <p><span className="staff-tag" data-status={order.status}>{orderStatusLabel(order.status, order)}</span></p>
             <p className="staff-reference">{order.is_takeaway && <>Order reference <strong>{order.id.slice(0, 8).toUpperCase()}</strong> · </>}Order ID <code>{order.id}</code></p>
             <dl className="staff-delivery-details">
@@ -603,11 +641,12 @@ export function AdminMenu() {
         }
         image = uploadedPhoto.current.url;
       }
-      const { error } = await supabase.rpc("servezy_save_dish_with_prep", {
+      const { error } = await supabase.rpc("servezy_save_dish_details", {
         p_id: draft.id, p_category: draft.category_id, p_name: draft.name,
         p_description: draft.description, p_price: draft.price, p_image: image,
         p_emoji: draft.emoji, p_rating: draft.rating, p_available: draft.is_available, p_visible: draft.is_visible,
-        p_prep_minutes: draft.prep_minutes,
+        p_prep_minutes: draft.prep_minutes, p_dietary_label: draft.dietary_label ?? "unverified",
+        p_ingredients: draft.ingredients ?? "", p_allergen_notes: draft.allergen_notes ?? "",
       });
       if (error) {
         setMessage(error.message);
@@ -631,7 +670,7 @@ export function AdminMenu() {
       <button className="staff-primary" disabled={!menu?.categories.length || busy} onClick={() => {
         const category = menu?.categories.find((item) => item.is_visible) ?? menu?.categories[0];
         if (category) setDraft({ id: null, category_id: category.id, name: "", description: "", price: 0,
-          image: "", emoji: "🍽️", rating: "0", is_available: true, is_visible: true, prep_minutes: 10 });
+          image: "", emoji: "🍽️", rating: "0", is_available: false, is_visible: false, prep_minutes: 10, dietary_label: "unverified", ingredients: "", allergen_notes: "" });
         selectPhoto(undefined);
       }}>Add Dish</button>
     </div>
@@ -646,7 +685,13 @@ export function AdminMenu() {
       <label>Category<select value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: Number(e.target.value) })}>
         {menu.categories.map((c) => <option value={c.id} key={c.id}>{c.name}{c.is_visible ? "" : " (hidden)"}</option>)}
       </select></label>
-      <label>Price in ₹<input required type="number" min="0" max="99999999.99" step="0.01" value={Number.isFinite(draft.price) ? draft.price : ""} onChange={(e) => setDraft({ ...draft, price: e.target.valueAsNumber })} /></label>
+      <label>Price in ₹<input required type="number" min={draft.is_available || draft.is_visible ? "0.01" : "0"} max="99999999.99" step="0.01" value={Number.isFinite(draft.price) ? draft.price : ""} onChange={(e) => setDraft({ ...draft, price: e.target.valueAsNumber })} /></label>
+      <label>Dietary label<select value={draft.dietary_label ?? "unverified"} onChange={e => setDraft({ ...draft, dietary_label: e.target.value })}>
+        <option value="unverified">Not verified</option><option value="vegetarian">Vegetarian</option>
+        <option value="non-vegetarian">Non-vegetarian</option><option value="vegan">Vegan</option>
+      </select></label>
+      <label className="staff-wide">Verified ingredients<textarea maxLength={800} value={draft.ingredients ?? ""} onChange={e => setDraft({ ...draft, ingredients: e.target.value })} /></label>
+      <label className="staff-wide">Verified allergens / cross-contact<textarea maxLength={500} value={draft.allergen_notes ?? ""} onChange={e => setDraft({ ...draft, allergen_notes: e.target.value })} /></label>
       <label>Prep time (minutes)<input required type="number" min="1" max="120" step="1" value={Number.isFinite(draft.prep_minutes) ? draft.prep_minutes : ""} onChange={(e) => setDraft({ ...draft, prep_minutes: e.target.valueAsNumber })} /></label>
       <div className="staff-photo-panel staff-wide"><div>
       <label>Upload Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={(event) => {
@@ -717,11 +762,20 @@ function exportSales(sales: Sales) {
 
 export function AdminSales() {
   const [days, setDays] = useState(1);
+  const [today, setToday] = useState(() => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10));
+  useEffect(() => {
+    const timer = window.setInterval(() => setToday(new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10)), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [dateDraft, setDateDraft] = useState({ first: today, last: today });
+  const [dateRange, setDateRange] = useState({ first: today, last: today });
+  const [dateError, setDateError] = useState("");
   const [hoveredDay, setHoveredDay] = useState<string>();
   const [selectedDay, setSelectedDay] = useState<string>();
-  const { result, refresh } = useStaffData<Sales>("servezy_sales_period", { days, autoRefresh: true });
+  const { result, refresh } = useStaffData<Sales>(days === 0 ? "servezy_sales_range" : "servezy_sales_period", { days: days || undefined, firstDate: days === 0 ? dateRange.first : undefined, lastDate: days === 0 ? dateRange.last : undefined, autoRefresh: true });
   const sales = result?.data;
-  const daily = [...(sales?.daily ?? [])].sort((a, b) => a.day.localeCompare(b.day));
+  const allDaily = [...(sales?.daily ?? [])].sort((a, b) => a.day.localeCompare(b.day));
+  const daily = allDaily.slice(-31);
   const peak = Math.max(1, ...daily.map((day) => day.revenue));
   const activeIndex = daily.findIndex(day => day.day === (hoveredDay ?? selectedDay));
   const activeDay = daily[activeIndex];
@@ -738,10 +792,26 @@ export function AdminSales() {
         <option value={1}>Today</option>
         <option value={7}>Last 7 days</option>
         <option value={30}>Last 30 days</option>
+        <option value={0}>Custom dates</option>
       </select></label>
       <button type="button" onClick={refresh}>Refresh</button>
       </div>
     </header>
+    {days === 0 && <form className="staff-toolbar staff-menu-filters" onSubmit={event => {
+      event.preventDefault();
+      if (!dateDraft.first || !dateDraft.last || dateDraft.first > dateDraft.last || dateDraft.last > today ||
+        Date.parse(dateDraft.last) - Date.parse(dateDraft.first) > 365 * 86_400_000) {
+        setDateError("Choose a valid date range of up to 366 days, ending today or earlier.");
+        return;
+      }
+      setDateError(""); setDateRange(dateDraft); setHoveredDay(undefined); setSelectedDay(undefined);
+    }}>
+      <label>From (IST)<input type="date" required max={dateDraft.last || today} value={dateDraft.first} onChange={event => { setDateDraft({ ...dateDraft, first: event.target.value }); setDateError(""); }} /></label>
+      <label>To (IST)<input type="date" required min={dateDraft.first} max={today} value={dateDraft.last} onChange={event => { setDateDraft({ ...dateDraft, last: event.target.value }); setDateError(""); }} /></label>
+      <button className="staff-primary" type="submit">Apply dates</button>
+      {dateError && <p role="alert">{dateError}</p>}
+    </form>}
+    <p className="staff-period">Orders marked as tests are excluded from results and CSV exports.</p>
     {!result && <p className="staff-notice" role="status">Loading sales…</p>}
     {result?.error && <p className="staff-notice" role="alert">{result.error}</p>}
     {sales && <>
@@ -752,6 +822,7 @@ export function AdminSales() {
       </div>
       {daily.length > 0 && <section className="staff-card sales-trend">
         <h3>Fulfilled value by day</h3>
+        {allDaily.length > daily.length && <p className="staff-period">Chart shows the latest 31 days. Daily breakdown and CSV cover the full date range.</p>}
         <p>Average fulfilled order · {sales.delivered ? money.format(sales.revenue / sales.delivered) : "—"}</p>
         <div className="trend-tooltip-slot">
           {activeDay && <div className="trend-tooltip" role="status"

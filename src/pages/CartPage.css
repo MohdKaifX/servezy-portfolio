@@ -320,3 +320,8 @@
     padding: 60px 18px;
   }
 }
+
+.cart-edit { font-size: .8rem; margin-block: .5rem; }
+.cart-customize { margin-block: .5rem; min-width: 0; }
+.cart-customize label { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.cart-edit-actions { display: flex; flex-wrap: wrap; gap: .4rem; }

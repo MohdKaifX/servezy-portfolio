@@ -133,3 +133,5 @@
 .menu-assistant-results article footer { border-top: 1px solid #ead4c5; padding: .65rem 0 0; background: transparent; color: inherit; }
 
 .menu-assistant-input button { flex-shrink: 0; }
+
+@media (max-width: 600px) { .menu-assistant-tip { display: none; } }

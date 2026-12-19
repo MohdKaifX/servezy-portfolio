@@ -15,18 +15,11 @@ function MenuPage() {
   }
 
   return (
-    <main className="menu-page">
-      <section className="menu-hero">
-        <span>EXPLORE OUR MENU</span>
-        <h1>Discover Delicious Food</h1>
-        <p>
-          Explore our collection of delicious dishes
-          prepared to make your day better.
-        </p>
-      </section>
+    <main className="menu-page table-menu-page">
+      <header className="table-menu-heading"><h1>Menu</h1></header>
 
       <MenuAssistant />
-      <PopularDishes showFilters={true} />
+      <PopularDishes showFilters compact />
     </main>
   );
 }

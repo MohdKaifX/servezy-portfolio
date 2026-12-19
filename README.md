@@ -1,6 +1,6 @@
 # Servezy
 
-Servezy is a QR-based restaurant pickup app. Customers scan the counter QR, customize a dish, place an order, and track it until pickup. Staff accept orders, manage preparation, record payment at the counter, and mark orders collected.
+Servezy is a portfolio demo of a QR-based restaurant pickup app. No real restaurant address, hours, or payment processing is configured. Customers scan the counter QR, customize a dish, place an order, and track it until pickup. Staff accept orders, manage preparation, record payment at the counter, and mark orders collected.
 
 [Live menu](https://servezy-five.vercel.app/menu) · [Guest QR menu](https://servezy-five.vercel.app/menu?counter=1) · [Watch the 38-second pickup demo](docs/servezy-pickup.webm?raw=true)
 
@@ -57,6 +57,16 @@ flowchart LR
 ```
 
 React and TypeScript render the customer and staff interfaces. Supabase provides authentication and API access. PostgreSQL functions validate dish availability and add-on prices, enforce status transitions and permissions, and save order lines. Vercel hosts the frontend. The Menu Concierge ranks budget-friendly combinations using TypeScript rules. Pickup estimates use prep time, quantity, and the kitchen queue.
+
+## Operational safeguards
+
+- Scheduled pickups must be in the next 24 hours (IST), enforced in PostgreSQL. The form limits date selection and shows the estimated preparation time before confirmation. Staff acceptance adds the kitchen queue estimate.
+- Cart and checkout show the food subtotal, zero additional taxes/fees, and the amount payable at the counter. Cash/UPI recording is simulated for this portfolio project.
+- Dish dietary and ingredient fields are staff-managed. Unverified recipes and allergen information are explicitly identified; dietary recommendations are not allergy guarantees.
+- Staff can mark test orders for exclusion from sales, popular-dish metrics, and CSV exports. New dishes start hidden and unavailable; visible or available dishes require a positive price.
+- Sales supports preset and custom date ranges. The custom range is limited to 366 days, and the chart displays the latest 31 days with the full range in the daily table and export.
+- Public RPCs for guest ordering, private-token tracking and cancellation are deliberate. Privileged RPCs check staff membership. Deprecated table/delivery RPC grants are removed in the review migration.
+- Back up app data outside the Git repository, protect backups from unauthorized access, and test restoration in a disposable database. Auth passwords and storage objects need separate backup procedures. Supabase Free does not include automatic database backups.
 
 ## Run locally
 

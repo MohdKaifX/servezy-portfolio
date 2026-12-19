@@ -1,6 +1,8 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { cartLineKey, useCart } from "../context/CartContext";
+import { useState } from "react";
+import { useBackend } from "../context/BackendContext";
+import { cartLineKey, foodWithAddons, useCart } from "../context/CartContext";
 import "./CartPage.css";
 
 function CartPage() {
@@ -10,9 +12,13 @@ function CartPage() {
     increaseQuantity,
     decreaseQuantity,
     removeItem,
+    customizeItem,
   } = useCart();
 
   const navigate = useNavigate();
+  const { dishes } = useBackend();
+  const [editing, setEditing] = useState<{ key: string | number; ids: string[] }>();
+  const [editError, setEditError] = useState("");
 
   const hasUnavailableItems = cartItems.some(
     (item) => !item.food.isAvailable
@@ -60,6 +66,33 @@ function CartPage() {
                 <div className="cart-page-info">
                   <h3>{item.food.name}</h3>
                   <p>₹{item.food.price}</p>
+                  {item.food.isAvailable && dishes.some(dish => dish.id === item.food.id && dish.addons?.length) &&
+                    <button type="button" className="pickup-menu-button cart-edit" onClick={() => {
+                      setEditing({ key: cartLineKey(item), ids: item.addonIds ?? [] }); setEditError("");
+                    }}>Edit customization</button>}
+                  {editing?.key === cartLineKey(item) && (() => {
+                    const dish = dishes.find(d => d.id === item.food.id);
+                    if (!dish) return null;
+                    return <fieldset className="details-addons cart-customize">
+                      <legend>Customize your dish</legend>
+                      {dish.addons?.map(addon => <label key={addon.id}>
+                        <input type="checkbox" checked={editing.ids.includes(addon.id)} onChange={event => {
+                          setEditing({ key: editing.key, ids: event.target.checked ? [...editing.ids, addon.id] : editing.ids.filter(id => id !== addon.id) });
+                          setEditError("");
+                        }} />
+                        <span>{addon.label}</span><strong>{addon.price ? `+₹${addon.price}` : "Included"}</strong>
+                      </label>)}
+                      <p>Updated price: ₹{foodWithAddons(dish, editing.ids).price} each</p>
+                      {editError && <p role="alert">{editError}</p>}
+                      <div className="cart-edit-actions">
+                        <button type="button" className="pickup-menu-button" onClick={() => {
+                          if (customizeItem(editing.key, editing.ids)) setEditing(undefined);
+                          else setEditError("This customization is unavailable or exceeds the quantity limit.");
+                        }}>Save changes</button>
+                        <button type="button" className="pickup-menu-button" onClick={() => setEditing(undefined)}>Cancel</button>
+                      </div>
+                    </fieldset>;
+                  })()}
 
                   {!item.food.isAvailable && (
                     <span className="cart-out-of-stock">
@@ -111,7 +144,12 @@ function CartPage() {
             </div>
 
             <div>
-              <span>Total Amount</span>
+              <span>Food subtotal</span>
+              <strong>₹{totalPrice}</strong>
+            </div>
+            <div><span>Additional taxes / fees</span><strong>₹0</strong></div>
+            <div>
+              <span>Total payable at counter</span>
               <strong>₹{totalPrice}</strong>
             </div>
 

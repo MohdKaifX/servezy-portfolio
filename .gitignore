@@ -28,3 +28,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Supabase CLI connection and project cache
+supabase/.temp/

@@ -3,6 +3,7 @@ import "./ContactPage.css";
 import { useState } from "react";
 
 function ContactPage() {
+  const [feedback, setFeedback] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,7 +23,7 @@ function ContactPage() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    alert("Thank you for contacting Servezy! We will get back to you soon.");
+    setFeedback("This is a portfolio demo. Your message was not sent or stored.");
 
     setFormData({
       name: "",
@@ -48,44 +49,28 @@ function ContactPage() {
           <span className="contact-label">CONTACT INFORMATION</span>
           <h2>Let's Start a Conversation</h2>
           <p>
-            Reach out to us for any questions or assistance.
-            We're always happy to help.
+            Explore the pickup and contact experience for this portfolio project.
           </p>
-
-          <div className="contact-info-item">
-            <div>✉️</div>
-            <section>
-              <h3>Email Us</h3>
-              <p>support@servezy.com</p>
-            </section>
-          </div>
-
-          <div className="contact-info-item">
-            <div>📞</div>
-            <section>
-              <h3>Call Us</h3>
-              <p>+91 98765 43210</p>
-            </section>
-          </div>
 
           <div className="contact-info-item">
             <div>📍</div>
             <section>
-              <h3>Our Location</h3>
-              <p>India</p>
+              <h3>Pickup location & hours</h3>
+              <p>Servezy is a portfolio demo. A physical restaurant address, map and operating hours are not configured.</p>
             </section>
           </div>
 
           <div className="contact-note">
             <span>❤️</span>
-            <p>Your feedback helps us make Servezy better.</p>
+            <p>Orders and payments shown here are for product demonstration.</p>
           </div>
         </div>
 
         <div className="contact-form-card">
           <h2>Send Us a Message</h2>
-          <p>Fill out the form and we'll get back to you.</p>
+          <p>Try the contact form in this demo. Messages are not sent.</p>
 
+          {feedback && <p role="status">{feedback}</p>}
           <form onSubmit={handleSubmit}>
             <label htmlFor="name">Full Name</label>
             <input

@@ -10,6 +10,10 @@ export type Food = {
   image: string;
   category: string;
   isAvailable: boolean;
+  prep_minutes?: number;
+  dietary_label?: "unverified" | "vegetarian" | "non-vegetarian" | "vegan";
+  ingredients?: string;
+  allergen_notes?: string;
   addons?: { id: string; label: string; price: number }[];
 };
 
@@ -41,6 +45,7 @@ type CartContextType = {
   addItemsToCart: (items: CartItem[]) => void;
   increaseQuantity: (key: string | number) => void;
   decreaseQuantity: (key: string | number) => void;
+  customizeItem: (key: string | number, ids: string[]) => boolean;
   removeItem: (key: string | number) => void;
   clearCart: () => void;
 };

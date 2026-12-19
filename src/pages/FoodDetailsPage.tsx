@@ -60,6 +60,15 @@ function FoodDetailsPage() {
           </div>
 
           <p>{food.description}</p>
+          <section className="details-addons dish-information" aria-label="Dietary and allergen information">
+            <h3>Food information</h3>
+            <p><strong>Dietary:</strong> {food.dietary_label && food.dietary_label !== "unverified"
+              ? food.dietary_label : /chicken|pepperoni/i.test(food.name) ? "Non-vegetarian (menu description)" : /veg|paneer|margherita|farmhouse/i.test(food.name) ? "Vegetable or cheese-based recipe (dietary status unverified)" : "Not verified"}</p>
+            <p><strong>Ingredients:</strong> {food.ingredients || food.description}
+              {!food.ingredients && /burger/i.test(food.name) && !/vegetable patty/i.test(food.description) && " Patty type not specified."}</p>
+            <p><strong>Allergen information:</strong> {food.allergen_notes || (/cheese|milk|paneer/i.test(food.description) ? "Menu description indicates milk ingredients. Other allergens are not verified." : "Not verified.")}</p>
+            <p>Confirm ingredients, add-ons and cross-contact with staff before ordering if you have an allergy.</p>
+          </section>
 
           {food.isAvailable && Boolean(food.addons?.length) && <fieldset className="details-addons">
             <legend>Customize your dish</legend>

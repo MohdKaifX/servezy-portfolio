@@ -1,9 +1,11 @@
 
 import { useNavigate } from "react-router-dom";
 import "./Hero.css";
+import { useBackend } from "../../context/BackendContext";
 
 function Hero() {
   const navigate = useNavigate();
+  const { dishes, menuState } = useBackend();
 
   return (
     <section className="hero">
@@ -38,18 +40,18 @@ function Hero() {
 
         <div className="hero-info">
           <div className="hero-stat">
-            <h3>50+</h3>
+            <h3>{menuState === "ready" ? dishes.length : "—"}</h3>
             <span>Food Choices</span>
           </div>
 
           <div className="hero-stat">
-            <h3>100+</h3>
-            <span>Happy Customers</span>
+            <h3>QR</h3>
+            <span>Counter ordering</span>
           </div>
 
           <div className="hero-stat">
-            <h3>4.9<span className="stat-star">★</span></h3>
-            <span>Customer Rating</span>
+            <h3>Pickup</h3>
+            <span>Pay at counter</span>
           </div>
         </div>
       </div>
@@ -71,8 +73,8 @@ function Hero() {
         <div className="floating-card rating-card">
           <div className="rating-icon">★</div>
           <div>
-            <strong>4.9/5 Rating</strong>
-            <p>Loved by foodies</p>
+            <strong>Browse the menu</strong>
+            <p>Find your favourites</p>
           </div>
         </div>
 

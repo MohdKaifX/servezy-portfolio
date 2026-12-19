@@ -8,7 +8,7 @@ import { consumeRecoveryCallback, supabase } from "../services/supabase";
 
 async function loadMenu(): Promise<Food[]> {
   const { data, error, status } = await supabase.from("dishes")
-    .select("id,name,description,price,rating,emoji,image,is_available,addons,categories!inner(name)")
+    .select("id,name,description,price,rating,emoji,image,is_available,addons,prep_minutes,dietary_label,ingredients,allergen_notes,categories!inner(name)")
     .order("id").abortSignal(AbortSignal.timeout(8000)).overrideTypes<Array<Omit<Food, "category" | "isAvailable"> & {
       is_available: boolean;
       categories: { name: string };

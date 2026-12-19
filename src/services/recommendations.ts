@@ -35,11 +35,11 @@ export function suggest(request: string, dishes: Food[]) {
   const pairOnly = /\b(two dishes|do dishes|2 dishes|jodi)\b/i.test(request);
   const combo = /\b(combos?|meals?|two dishes|do dishes|2 dishes)\b/.test(text);
   const available = dishes.filter((dish) => dish.isAvailable && paise(dish) > 0 && paise(dish) <= budget
-    && (!wantsVeg || (vegetarian.test(details(dish)) && !meat.test(details(dish)))));
+    && (!wantsVeg || (dish.dietary_label === "vegetarian" || dish.dietary_label === "vegan" || ((!dish.dietary_label || dish.dietary_label === "unverified") && vegetarian.test(details(dish)) && !meat.test(details(dish))))));
   const candidates = combo ? buildMeals(available, budget, pairOnly) : available.map((dish) => [dish]);
   const options = candidates.filter((option) =>
     (!preference || option.some((dish) => details(dish).toLowerCase().includes(preference)))
-    && (!wantsMeat || option.some((dish) => meat.test(details(dish)))));
+    && (!wantsMeat || option.some((dish) => dish.dietary_label === "non-vegetarian" || ((!dish.dietary_label || dish.dietary_label === "unverified") && meat.test(details(dish))))));
   const cheapest = /\b(cheapest|lowest price|sabse kam)\b/.test(text);
   options.sort((a, b) => cheapest ? total(a) - total(b) : mealScore(b) - mealScore(a) || total(a) - total(b));
   const formatted = rupees.format(budget / 100);

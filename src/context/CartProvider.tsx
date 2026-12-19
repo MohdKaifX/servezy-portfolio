@@ -100,6 +100,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  function customizeItem(key: string | number, addonIds: string[]) {
+    const line = cartItems.find(item => cartLineKey(item) === key);
+    const latest = line && getLatestFood(line.food.id);
+    const ids = [...new Set(addonIds)].sort();
+    if (!line || !latest?.isAvailable) return false;
+    const food = foodWithAddons(latest, ids);
+    if (!food.isAvailable) return false;
+    const updated = { food, addonIds: ids, quantity: line.quantity };
+    const nextKey = cartLineKey(updated);
+    const existing = cartItems.find(item => cartLineKey(item) === nextKey && nextKey !== key);
+    if (existing && existing.quantity + line.quantity > 99) return false;
+    setCartItems(current => current.flatMap(item => {
+      const itemKey = cartLineKey(item);
+      if (itemKey === key) return existing ? [] : [updated];
+      if (existing && itemKey === nextKey) return [{ ...updated, quantity: item.quantity + line.quantity }];
+      return [item];
+    }));
+    return true;
+  }
+
   const removeItem = (key: string | number) => {
     setCartItems((currentCart) =>
       currentCart.filter((item) => cartLineKey(item) !== key)
@@ -119,6 +139,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addItemsToCart,
         increaseQuantity,
         decreaseQuantity,
+        customizeItem,
         removeItem,
         clearCart,
       }}

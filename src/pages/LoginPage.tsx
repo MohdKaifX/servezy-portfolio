@@ -122,7 +122,7 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
       });
     }}>
       <label htmlFor="new-password">New password</label>
-      <input id="new-password" name="password" autoComplete="new-password" type="password" minLength={6} required value={formData.password} onChange={handleChange} />
+      <input id="new-password" name="password" autoComplete="new-password" type="password" minLength={8} required value={formData.password} onChange={handleChange} />
       <button className="login-submit-btn" disabled={busy}>Save Password</button>
     </form>
     {message && <p className="account-notice" role="status">{message}</p>}
@@ -246,7 +246,7 @@ function LoginPage({ recoveryPage = false }: { recoveryPage?: boolean }) {
                   placeholder="Enter your password"
                   value={formData.password}
                   onChange={handleChange}
-                  minLength={6}
+                  minLength={isLogin ? undefined : 8}
                   required
                 />
 

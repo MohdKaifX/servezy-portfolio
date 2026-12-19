@@ -7,6 +7,10 @@ import { cartLineKey, useCart } from "../context/CartContext";
 import { useBackend } from "../context/BackendContext";
 import { supabase } from "../services/supabase";
 
+function pickupInputValue(time: number) {
+  return new Date(time + 330 * 60_000).toISOString().slice(0, 16);
+}
+
 function CheckoutPage() {
   const navigate = useNavigate();
   const { counter } = useCounterOrder();
@@ -23,6 +27,12 @@ function CheckoutPage() {
   const [orderError, setOrderError] = useState("");
   const inFlight = useRef(false);
   const latestCartItems = cartItems;
+  const [pickupWindow, setPickupWindow] = useState(() => {
+    const now = Date.now();
+    return { min: pickupInputValue(Math.ceil((now + 1) / 60_000) * 60_000), max: pickupInputValue(now + 86_400_000) };
+  });
+  const prepMinutes = Math.max(1, ...cartItems.map(item => item.food.prep_minutes ?? 10))
+    + Math.min(10, Math.max(0, cartItems.reduce((count, item) => count + item.quantity, 0) - 1));
 
   const hasUnavailableItems = latestCartItems.some(
     (item) => !item.food.isAvailable
@@ -53,7 +63,7 @@ function CheckoutPage() {
       return;
     }
     if (pickupDate && !(pickupDate.getTime() > Date.now() && pickupDate.getTime() <= Date.now() + 86_400_000)) {
-      setOrderError("Choose a pickup time within the next 24 hours.");
+      setOrderError("Choose a future pickup time within the next 24 hours (IST).");
       return;
     }
 
@@ -117,55 +127,6 @@ function CheckoutPage() {
       </header>
 
       <div className="checkout-container">
-        <section className="checkout-form">
-          <h2>{counter ? "Counter pickup" : "Takeaway"}</h2>
-
-          {hasUnavailableItems && (
-            <p className="checkout-stock-warning">
-              Some items are out of stock. Please remove them from your cart before placing the order.
-            </p>
-          )}
-
-          {counter && <p className="pickup-checkout-note">Show the order reference on your bill when you collect.</p>}
-          <form onSubmit={handlePlaceOrder}>
-            {!counter && <>
-              <label htmlFor="pickup-name">Name for pickup</label>
-              <input id="pickup-name" autoComplete="name" required maxLength={100} value={pickupName} onChange={(event) => setPickupName(event.target.value)} />
-              <label htmlFor="pickup-option">Pickup time (IST)</label>
-              <select id="pickup-option" value={scheduled ? "scheduled" : "asap"} onChange={(event) => setScheduled(event.target.value === "scheduled")}>
-                <option value="asap">As soon as ready</option>
-                <option value="scheduled">Choose a pickup time</option>
-              </select>
-              {scheduled && <>
-                <label htmlFor="pickup-time">Pickup date and time (IST)</label>
-                <input id="pickup-time" type="datetime-local" required value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} />
-              </>}
-            </>}
-            <label htmlFor="checkout-instructions">Special Instructions <span className="checkout-optional">(optional)</span></label>
-            <textarea
-              id="checkout-instructions"
-              maxLength={500}
-              placeholder="For example, no onions"
-              value={specialInstructions}
-              onChange={(e) => setSpecialInstructions(e.target.value)}
-            />
-
-            <div className="checkout-payment">
-              <span>Payment method</span>
-              <strong>Pay at Counter</strong>
-              <p>Pay at the restaurant counter using your order reference.</p>
-            </div>
-
-            {orderError && <p className="checkout-notice checkout-notice-error" role="alert">{orderError}</p>}
-            {menuState === "error" && <div className="checkout-notice checkout-notice-error" role="alert">
-              Menu could not be loaded. <button className="checkout-retry" type="button" onClick={() => void refreshMenu()}>Retry</button>
-            </div>}
-            <button type="submit" disabled={hasUnavailableItems || submitting || menuState !== "ready" || session === undefined}>
-              {hasUnavailableItems ? "Items Out of Stock" : submitting ? "Placing Order…" : counter ? "Place Counter Order" : signedIn ? "Place Takeaway Order" : "Sign In to Place Order"}
-            </button>
-          </form>
-        </section>
-
         <section className="order-summary">
           <h2>Order Summary</h2>
 
@@ -186,11 +147,75 @@ function CheckoutPage() {
             </div>
           ))}
 
+          <div className="checkout-price-breakdown">
+            <div><span>Food subtotal</span><strong>₹{cartTotal}</strong></div>
+            <div><span>Additional taxes / fees</span><strong>₹0</strong></div>
+          </div>
           <div className="checkout-total">
-            <h3>Total Amount</h3>
+            <h3>Total payable</h3>
             <h3>₹{cartTotal}</h3>
           </div>
+          <div className="checkout-payment checkout-estimate">
+            <strong>Estimated preparation: {prepMinutes}–{prepMinutes + 5} min</strong>
+            <p>Based on the selected dishes and quantities. Kitchen queue and your chosen pickup time are included once staff accepts the order.</p>
+            <p>Portfolio demo · No physical pickup address or operating hours are configured.</p>
+          </div>
         </section>
+        <section className="checkout-form">
+          <h2>{counter ? "Counter pickup" : "Takeaway"}</h2>
+
+          {hasUnavailableItems && (
+            <p className="checkout-stock-warning">
+              Some items are out of stock. Please remove them from your cart before placing the order.
+            </p>
+          )}
+
+          {counter && <p className="pickup-checkout-note">Show the order reference on your bill when you collect.</p>}
+          <form onSubmit={handlePlaceOrder}>
+            {!counter && <>
+              <label htmlFor="pickup-name">Name for pickup</label>
+              <input id="pickup-name" autoComplete="name" required maxLength={100} value={pickupName} onChange={(event) => setPickupName(event.target.value)} />
+              <label htmlFor="pickup-option">Pickup time (IST)</label>
+              <select id="pickup-option" value={scheduled ? "scheduled" : "asap"} onChange={(event) => {
+                setScheduled(event.target.value === "scheduled");
+                setOrderError("");
+                const now = Date.now();
+                setPickupWindow({ min: pickupInputValue(Math.ceil((now + 1) / 60_000) * 60_000), max: pickupInputValue(now + 86_400_000) });
+              }}>
+                <option value="asap">As soon as ready</option>
+                <option value="scheduled">Choose a pickup time</option>
+              </select>
+              {scheduled && <>
+                <label htmlFor="pickup-time">Pickup date and time (IST)</label>
+                <input id="pickup-time" type="datetime-local" required min={pickupWindow.min} max={pickupWindow.max} value={pickupTime} onChange={(event) => { setPickupTime(event.target.value); setOrderError(""); }} />
+              </>}
+            </>}
+            <label htmlFor="checkout-instructions">Special Instructions <span className="checkout-optional">(optional)</span></label>
+            <textarea
+              id="checkout-instructions"
+              maxLength={500}
+              placeholder="For example, no onions"
+              value={specialInstructions}
+              onChange={(e) => setSpecialInstructions(e.target.value)}
+            />
+
+            <div className="checkout-payment">
+              <span>Payment method</span>
+              <strong>Pay at Counter</strong>
+              <p>Cash or UPI at the counter. Staff records payment manually. This portfolio demo does not collect real payments.</p>
+            </div>
+
+            {orderError && <p className="checkout-notice checkout-notice-error" role="alert">{orderError}</p>}
+            {menuState === "error" && <div className="checkout-notice checkout-notice-error" role="alert">
+              Menu could not be loaded. <button className="checkout-retry" type="button" onClick={() => void refreshMenu()}>Retry</button>
+            </div>}
+            <button type="submit" disabled={hasUnavailableItems || submitting || menuState !== "ready" || session === undefined}>
+              {hasUnavailableItems ? "Items Out of Stock" : submitting ? "Placing Order…" : counter ? "Place Counter Order" : signedIn ? "Place Takeaway Order" : "Sign In to Place Order"}
+            </button>
+          </form>
+        </section>
+
+
       </div>
     </main>
   );
