@@ -23,18 +23,21 @@
     --ink: #fff5ea;
     --muted: #dbcdc0;
     --accent: #ffa465;
+    --surface-raised: #332b26;
+    --line: #655349;
+    --danger: #ffb4aa;
   }
   html[data-theme="dark"] body:has(.navbar) {
     background: #171615; color: var(--ink);
-    & :is(main, section:where(:not(.menu-assistant)), .menu-page, .hero, .cart-page, .checkout-page, .food-details-page, .order-success-page,
+    & :is(main, .hero, .about-section, .categories-section, .why-section, .testimonials-section, .about-mission, .menu-hero, .table-menu-page, .menu-page, .cart-page, .checkout-page, .food-details-page, .order-success-page,
       .login-page, .profile-page, .about-page, .contact-page, .popular-section) {
-      background-color: #171615; color: var(--ink);
+      background: #171615; color: var(--ink);
     }
     & :is(.food-search, .table-order-actions button, .navbar, .navbar-links, .table-order-banner, .food-card, .cart-page-item, .cart-page-summary,
       .checkout-form, .order-summary, .checkout-payment, .details-addons, .food-details-container,
       .menu-assistant-tip, .menu-assistant-panel, .menu-assistant-body, .menu-assistant-input, .menu-assistant-results,
       .login-card, .success-card, .contact-form-card, .review-card, .why-card, .category-card,
-      .floating-card, .order-bill-pickup, .pickup-checkout-note, .bill-tracking, input, select, textarea) {
+      .floating-card, .hero-image-label, .about-experience, .about-floating-text, .about-image-badge, .mission-card, .order-history-card, .profile-panel, .profile-crop-dialog, .empty-cart, .empty-menu, .no-food-message, .cart-summary, .delivery-info, .order-bill-pickup, .pickup-checkout-note, .bill-tracking, input, select, textarea) {
       background: var(--surface); color: var(--ink); border-color: #564a42;
     }
     & :is(h1,h2,h3,h4,legend,label,th,td,strong,.navbar-logo,.navbar-links a,.food-details-content,.cart-page-info) { color: var(--ink); }
@@ -68,5 +71,123 @@
     }
     & .bill-cancel button { color: #ffb4aa; }
     & .pickup-menu-button:hover { background: #4b382d; }
+  }
+}
+
+/* Customer cards and controls that have a light surface in the default theme. */
+@media screen {
+  html[data-theme="dark"] body:has(.navbar) {
+    & :is(.hero-image-label span, .hero-stat > span, .about-features div,
+      .food-price > span, .food-results-count, .customer-info span, .testimonials-bottom,
+      .categories-bottom > span, .login-switch, .login-extra span:last-child, .login-divider,
+      .login-otp-note, .login-home-btn, .order-card-items li span:last-child,
+      .order-history-heading .order-history-filter, .checkout-optional, .cart-page-summary > div,
+      .menu-assistant-result-heading, .menu-assistant-total span, .menu-assistant-example-budget) {
+      color: var(--muted);
+    }
+
+    & :is(.hero-tag, .about-tag, .about-page-label, .testimonials-tag, .why-tag,
+      .menu-hero span, .food-category, .details-rating, .about-features span,
+      .mission-card > div, .about-image-badge > span, .rating-icon, .delivery-icon,
+      .why-icon, .customer-avatar, .empty-menu-icon, .account-avatar, .navbar-profile-avatar,
+      .quantity-selector, .details-quantity, .profile-phone-field > span, .profile-crop-preview,
+      .order-history-card .order-tracking, .order-history-notice, .checkout-notice,
+      .account-notice, .food-menu-notice, .order-bill-kind, .success-label) {
+      background: var(--surface-raised);
+      color: var(--accent);
+      border-color: var(--line);
+    }
+
+    & :is(.account-hub .account-links a, .account-sign-out, .profile-back-link,
+      .profile-button, .profile-photo-picker, .order-card-actions button, .order-menu-link,
+      .pickup-menu-button, .cart-button, .menu-toggle, .navbar-profile-button,
+      .filter-btn, .saved-filter, .food-card .save-dish, .reset-filters-btn, .clear-search-btn,
+      .cart-page-quantity button, .clear-cart-btn, .login-google-btn,
+      .menu-assistant-examples button, .menu-assistant-results article) {
+      background: var(--surface-raised);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    & :is(.account-hub .account-links a, .account-sign-out, .profile-back-link,
+      .profile-button, .order-card-actions button, .order-menu-link,
+      .pickup-menu-button, .cart-button, .menu-toggle, .navbar-profile-button,
+      .filter-btn, .saved-filter, .food-card .save-dish, .reset-filters-btn, .clear-search-btn,
+      .cart-page-quantity button, .login-google-btn, .menu-assistant-examples button):hover {
+      background: #45362e;
+      border-color: var(--accent);
+    }
+
+    & :is(.filter-btn.active, .saved-filter[aria-pressed="true"], .food-card .save-dish[aria-pressed="true"],
+      .profile-button-primary, .order-card-actions .order-again-button,
+      .order-btn, .add-food-btn, .food-bottom button, .details-add-btn,
+      .checkout-form form button:not(.checkout-retry), .checkout-btn, .login-button,
+      .login-submit-btn, .empty-menu button, .empty-cart button, .cart-page-summary > button,
+      .about-button, .about-page-content button, .about-cta button, .contact-form-card button,
+      .continue-shopping-btn, .sticky-cart-bar, .food-badge) {
+      background: #994318;
+      color: #fff;
+      border-color: #b65c31;
+    }
+
+    & :is(.filter-btn.active, .saved-filter[aria-pressed="true"], .profile-button-primary,
+      .order-card-actions .order-again-button, .order-btn, .add-food-btn, .details-add-btn):hover {
+      background: #b15325;
+    }
+
+    & :is(.about-experience h2, .hero-content h1 span, .about-content h2 span,
+      .about-page-content h1 span, .contact-hero h1 span, .why-heading h2 span,
+      .categories-heading h2 span, .testimonials-heading h2 span, .food-details-content h2,
+      .food-card:hover .food-details h3, .food-price, .checkout-item > h4,
+      .checkout-total h3:last-child, .cart-page-info p, .back-btn, .account-back-link,
+      .order-summary-download, .login-password-input button, .login-forgot-btn,
+      .login-switch button, .login-extra span:first-child, .menu-assistant-dismiss,
+      .menu-assistant-result-heading button, .menu-assistant button.menu-assistant-next,
+      .order-history-notice a, .food-menu-notice button, .account-hub .account-links a::after) {
+      color: var(--accent);
+    }
+
+    & :is(.profile-page, .profile-crop-dialog) {
+      --profile-ink: var(--ink);
+      --profile-muted: var(--muted);
+      --profile-line: var(--line);
+      --profile-accent: #994318;
+    }
+    & :is(.profile-field input[readonly], .profile-field input:focus, .profile-field textarea:focus,
+      .checkout-form input:focus, .checkout-form textarea:focus,
+      .contact-form-card input:focus, .contact-form-card textarea:focus, .login-card form input:focus,
+      .food-sort select option) { background: var(--surface-raised); color: var(--ink); }
+
+    & :is(.profile-feedback[role="alert"], .account-notice[role="alert"],
+      .order-history-notice[role="alert"], .checkout-notice-error, .checkout-stock-warning,
+      .cart-out-of-stock, .availability-badge.unavailable, .cart-remove-btn) {
+      background: #412725;
+      color: var(--danger);
+      border-color: #975b55;
+    }
+    & :is(.checkout-out-of-stock, .cart-availability-warning, .checkout-form form .checkout-retry,
+      .navbar-mobile-account button) { color: var(--danger); }
+    & :is(.profile-feedback:not([role="alert"]), .verified-customer, .order-bill-heading .success-label) {
+      background: #20382b; color: #b6e8c6; border-color: #538164;
+    }
+    & :is(.out-of-stock-btn, .out-of-stock-btn:disabled) {
+      background: #3b3633 !important; color: #d5c8be !important; border-color: var(--line) !important;
+    }
+
+    & .contact-info-item section, & .navbar-mobile-account { background: transparent; }
+    & .order-tracking li { color: var(--muted); }
+    & .order-tracking li[aria-current="step"] { color: var(--accent); }
+    & .order-tracking li span { border-color: #d68854; }
+    & .food-search input { background: transparent; }
+    & .menu-assistant { color: var(--ink); background: transparent; }
+    & .menu-assistant-examples button:hover .menu-assistant-example-budget { color: var(--ink); }
+    & .menu-assistant-photo { background: var(--surface-raised); }
+    & .menu-assistant-input input { color: var(--ink); }
+    & .food-rating { color: #252525; }
+    & .profile-avatar { background: var(--surface-raised); color: var(--accent); border-color: var(--line); }
+    & .explore-btn { color: var(--ink); border-color: var(--line); }
+    & .explore-btn:hover, & .why-card:hover { background: var(--surface-raised); color: var(--ink); }
+    & .hero-food-image { border-color: var(--surface); }
+    & .hero-image-bg { background: #382a21; }
   }
 }
