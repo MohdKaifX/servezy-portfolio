@@ -292,7 +292,7 @@ function PopularDishes({ showFilters = false, compact = false }: PopularDishesPr
             <input
               type="text"
               aria-label="Search dishes"
-              placeholder={compact ? "Search dishes" : "Search for your favourite food..."}
+              placeholder="Search dishes"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

@@ -42,7 +42,7 @@
 
 @media (max-width: 600px) {
   .menu-hero {
-    padding: 65px 20px;
+    padding: 38px 20px 34px;
   }
 
   .menu-hero span {
@@ -150,4 +150,9 @@
   .table-menu-page .food-bottom { gap: .35rem; }
   .table-menu-page .food-bottom .add-food-btn { min-width: 72px; }
   .table-menu-page .food-rating { top: .45rem; right: .45rem; }
+}
+
+@media (max-width: 600px) {
+  .menu-page:not(.table-menu-page) .popular-section { padding-top: 30px; }
+  .menu-page:not(.table-menu-page) .popular-heading { margin-bottom: 22px; }
 }
