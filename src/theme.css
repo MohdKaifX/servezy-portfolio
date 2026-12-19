@@ -194,3 +194,61 @@
     & .hero-image-bg { background: #382a21; }
   }
 }
+
+/* Keep the warm light palette readable on pale cards and white controls. */
+@media screen {
+  html:not([data-theme="dark"]) body:has(.navbar) {
+    & :is(.navbar-links a.active, .navbar-links a:hover, .cart-button, .menu-toggle,
+      .hero-tag, .about-tag, .about-page-label, .contact-hero > span, .menu-hero span,
+      .categories-tag, .popular-tag, .why-tag, .testimonials-tag, .about-mission > span,
+      .food-category, .details-rating, .about-experience h2, .categories-bottom button,
+      .popular-view-all button, .hero-content h1 span, .about-content h2 span,
+      .about-page-content h1 span, .contact-hero h1 span, .categories-heading h2 span,
+      .why-heading h2 span, .testimonials-heading h2 span, .food-details-content h2,
+      .checkout-item > h4, .checkout-total h3:last-child, .cart-page-info p,
+      .back-btn, .food-card:hover .food-details h3, .login-heading > span,
+      .login-password-input button, .login-forgot-btn, .login-switch button,
+      .login-extra span:first-child, .checkout-heading span, .category-arrow) {
+      color: #963d14;
+    }
+
+    & :is(.order-btn, .login-button, .filter-btn.active, .food-badge,
+      .add-food-btn, .food-bottom button, .details-add-btn, .about-button,
+      .about-page-content button, .about-cta button, .contact-form-card button,
+      .checkout-form form button:not(.checkout-retry), .checkout-btn, .login-submit-btn,
+      .empty-cart button, .empty-menu button, .cart-page-summary > button,
+      .continue-shopping-btn, .quantity-controls button, .quantity-selector button,
+      .sticky-cart-bar) {
+      background: #a6481b;
+      color: #fff;
+      border-color: #a6481b;
+    }
+    & :is(.order-btn, .login-button, .filter-btn.active, .add-food-btn, .food-bottom button,
+      .details-add-btn, .about-button, .contact-form-card button, .checkout-form form button:not(.checkout-retry),
+      .login-submit-btn):hover { background: #86350f; }
+    & :is(.checkout-form form button:disabled, .checkout-btn:disabled, .cart-page-summary > button:disabled) {
+      background: #e1d9d2;
+      color: #655c55;
+      border-color: #e1d9d2;
+    }
+    & .food-price > span { color: #655d58; }
+    & .category-card:hover .category-arrow { background: #a6481b; color: white; }
+    & .popular-view-all button:hover { background: #a6481b; color: white; }
+    & .navbar-profile-avatar { color: #753817; }
+    & .navbar-profile-label { color: #753817; }
+    & :is(.review-stars, .food-rating span, .stat-star) { color: #986006; }
+  }
+
+  html[data-theme="dark"] body:has(.navbar) {
+    & .contact-hero > span { background: var(--surface-raised); color: var(--accent); }
+    & .cart-page-quantity span { color: var(--ink); }
+  }
+
+  /* Explicit opaque background keeps the note consistent on both themes. */
+  .contact-info .contact-note { background: #363331; }
+  .contact-info .contact-note p { color: #f1e8df; }
+}
+
+@media (max-width: 600px) {
+  .menu-assistant-panel { max-width: calc(100vw - 3rem); }
+}

@@ -97,7 +97,7 @@ export default function MenuAssistant() {
     <form onSubmit={(event) => { event.preventDefault(); ask(draft); }}>
       <label htmlFor="menu-assistant-request">Tell us your budget</label>
       <div className="menu-assistant-input">
-        <input id="menu-assistant-request" value={draft} maxLength={160} onChange={(event) => setDraft(event.target.value)} placeholder="e.g. 300 tak sasta combo" required />
+        <input id="menu-assistant-request" value={draft} maxLength={160} onChange={(event) => setDraft(event.target.value)} placeholder="e.g. Build a meal under ₹300" required />
         <button type="submit" disabled={menuState !== "ready" || !draft.trim()}>Find</button>
       </div>
     </form>
