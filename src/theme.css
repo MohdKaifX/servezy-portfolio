@@ -183,7 +183,10 @@
     & .menu-assistant-examples button:hover .menu-assistant-example-budget { color: var(--ink); }
     & .menu-assistant-photo { background: var(--surface-raised); }
     & .menu-assistant-input input { color: var(--ink); }
-    & .food-rating { color: #252525; }
+    & .food-rating { background: var(--surface-raised); color: var(--ink); }
+    & .food-rating span { color: #ffbe62; }
+    & .category-arrow { background: var(--surface-raised); color: var(--accent); }
+    & .category-card:hover .category-arrow { background: #994318; color: #fff; }
     & .profile-avatar { background: var(--surface-raised); color: var(--accent); border-color: var(--line); }
     & .explore-btn { color: var(--ink); border-color: var(--line); }
     & .explore-btn:hover, & .why-card:hover { background: var(--surface-raised); color: var(--ink); }
