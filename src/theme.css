@@ -121,7 +121,7 @@
     & :is(.filter-btn.active, .saved-filter[aria-pressed="true"], .food-card .save-dish[aria-pressed="true"],
       .profile-button-primary, .order-card-actions .order-again-button,
       .order-btn, .add-food-btn, .food-bottom button, .details-add-btn,
-      .checkout-form form button:not(.checkout-retry), .checkout-btn, .login-button,
+      .checkout-form form button:not(.checkout-retry), .checkout-btn, .login-button:where(:not(.navbar-profile-button)),
       .login-submit-btn, .empty-menu button, .empty-cart button, .cart-page-summary > button,
       .about-button, .about-page-content button, .about-cta button, .contact-form-card button,
       .continue-shopping-btn, .sticky-cart-bar, .food-badge) {
@@ -212,7 +212,7 @@
       color: #963d14;
     }
 
-    & :is(.order-btn, .login-button, .filter-btn.active, .food-badge,
+    & :is(.order-btn, .login-button:where(:not(.navbar-profile-button)), .filter-btn.active, .food-badge,
       .add-food-btn, .food-bottom button, .details-add-btn, .about-button,
       .about-page-content button, .about-cta button, .contact-form-card button,
       .checkout-form form button:not(.checkout-retry), .checkout-btn, .login-submit-btn,
@@ -223,7 +223,7 @@
       color: #fff;
       border-color: #a6481b;
     }
-    & :is(.order-btn, .login-button, .filter-btn.active, .add-food-btn, .food-bottom button,
+    & :is(.order-btn, .login-button:where(:not(.navbar-profile-button)), .filter-btn.active, .add-food-btn, .food-bottom button,
       .details-add-btn, .about-button, .contact-form-card button, .checkout-form form button:not(.checkout-retry),
       .login-submit-btn):hover { background: #86350f; }
     & :is(.checkout-form form button:disabled, .checkout-btn:disabled, .cart-page-summary > button:disabled) {
