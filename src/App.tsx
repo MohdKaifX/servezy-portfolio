@@ -1,15 +1,15 @@
 import { BrowserRouter, Navigate, Outlet, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 
-import { BackendProvider } from "./context/BackendContext";
-import { CounterOrderProvider } from "./context/TableOrderContext";
+import { BackendProvider } from "./context/BackendProvider";
+import { CounterOrderProvider } from "./context/CounterOrderProvider";
 
 
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
 import HomePage from "./pages/HomePage";
 import MenuPage from "./pages/MenuPage";
-import { CartProvider } from "./context/CartContext";
+import { CartProvider } from "./context/CartProvider";
 import FoodDetailsPage from "./pages/FoodDetailsPage";
 import CartPage from "./pages/CartPage";
 

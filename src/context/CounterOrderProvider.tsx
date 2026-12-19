@@ -1,13 +1,11 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../pages/TableOrder.css";
 
+import { CounterOrderContext } from "./TableOrderContext";
+
 const storageKey = "servezy-counter-pickup";
-const CounterOrderContext = createContext({ counter: false, leaveCounter: () => {} });
-
-export function useCounterOrder() { return useContext(CounterOrderContext); }
-
 export function CounterOrderProvider({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -19,9 +17,14 @@ export function CounterOrderProvider({ children }: { children: ReactNode }) {
   const counter = scanned || saved;
   const orderingPage = /^\/(menu|food\/[^/]+|cart|checkout)$/.test(pathname);
 
+  const [previousScan, setPreviousScan] = useState(false);
+  if (scanned !== previousScan) {
+    setPreviousScan(scanned);
+    if (scanned) setSaved(true);
+  }
+
   useEffect(() => {
     if (scanned) {
-      setSaved(true);
       try { sessionStorage.setItem(storageKey, "1"); } catch { /* In-memory navigation still works. */ }
     }
   }, [scanned]);

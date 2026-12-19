@@ -1,58 +1,6 @@
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 import { useBackend } from "./BackendContext";
-
-export type Food = {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  rating: string;
-  emoji: string;
-  image: string;
-  category: string;
-  isAvailable: boolean;
-  addons?: { id: string; label: string; price: number }[];
-};
-
-export type CartItem = {
-  food: Food;
-  quantity: number;
-  addonIds?: string[];
-};
-
-export function cartLineKey(item: CartItem) {
-  return item.addonIds?.length ? `${item.food.id}:${item.addonIds.join(",")}` : item.food.id;
-}
-
-export function foodWithAddons(food: Food, ids: string[]) {
-  if (!ids.length) return food;
-  const selected = (food.addons ?? []).filter((addon) => ids.includes(addon.id));
-  return {
-    ...food,
-    name: `${food.name} (${selected.map((addon) => addon.label).join(", ")})`,
-    price: food.price + selected.reduce((sum, addon) => sum + addon.price, 0),
-    isAvailable: food.isAvailable && selected.length === ids.length,
-  };
-}
-
-type CartContextType = {
-  cartItems: CartItem[];
-  totalItems: number;
-  addToCart: (food: Food, addonIds?: string[]) => void;
-  addItemsToCart: (items: CartItem[]) => void;
-  increaseQuantity: (key: string | number) => void;
-  decreaseQuantity: (key: string | number) => void;
-  removeItem: (key: string | number) => void;
-  clearCart: () => void;
-};
-
-const CartContext = createContext<CartContextType | undefined>(undefined);
+import { CartContext, cartLineKey, foodWithAddons, type Food, type CartItem } from "./CartContext";
 
 function getSavedCart(): CartItem[] {
   try {
@@ -89,14 +37,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { dishes, menuState } = useBackend();
   const getLatestFood = (id: number) => dishes.find((dish) => dish.id === id);
 
-  useEffect(() => {
-    if (menuState !== "ready") return;
-    const byId = new Map(dishes.map((dish) => [dish.id, dish]));
-    setCartItems((items) => items.map((item) => ({
-      ...item,
-      food: byId.has(item.food.id) ? foodWithAddons(byId.get(item.food.id)!, item.addonIds ?? []) : { ...item.food, isAvailable: false },
-    })));
-  }, [dishes, menuState]);
+  const [previousMenu, setPreviousMenu] = useState<{ dishes: Food[]; menuState: string }>();
+  if (previousMenu?.dishes !== dishes || previousMenu.menuState !== menuState) {
+    setPreviousMenu({ dishes, menuState });
+    if (menuState === "ready") {
+      const byId = new Map(dishes.map((dish) => [dish.id, dish]));
+      setCartItems((items) => items.map((item) => ({
+        ...item,
+        food: byId.has(item.food.id) ? foodWithAddons(byId.get(item.food.id)!, item.addonIds ?? []) : { ...item.food, isAvailable: false },
+      })));
+    }
+  }
 
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
@@ -175,14 +126,4 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error("useCart must be used inside CartProvider");
-  }
-
-  return context;
 }

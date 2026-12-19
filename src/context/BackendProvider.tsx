@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import type { Food } from "./CartContext";
+import { BackendContext } from "./BackendContext";
 import { getProfile, profileChangedEvent, profilePhotoBucket } from "../services/profiles";
 import { consumeRecoveryCallback, supabase } from "../services/supabase";
 
@@ -28,17 +29,6 @@ async function loadMenuWithRetry() {
     return loadMenu();
   }
 }
-
-const BackendContext = createContext<{
-  dishes: Food[];
-  menuState: "loading" | "ready" | "error";
-  refreshMenu: () => Promise<Food[] | null>;
-  session: Session | null | undefined;
-  staffAccess: "loading" | "allowed" | "denied" | "error";
-  profileBadge: { name: string; image: string } | undefined;
-  recovering: boolean;
-  finishRecovery: () => void;
-} | null>(null);
 
 export function BackendProvider({ children }: { children: ReactNode }) {
   const [dishes, setDishes] = useState<Food[]>([]);
@@ -123,10 +113,4 @@ export function BackendProvider({ children }: { children: ReactNode }) {
   return <BackendContext.Provider value={{ dishes, menuState, refreshMenu, session, staffAccess, profileBadge: activeBadge, recovering, finishRecovery: () => setRecovering(false) }}>
     {children}
   </BackendContext.Provider>;
-}
-
-export function useBackend() {
-  const context = useContext(BackendContext);
-  if (!context) throw new Error("useBackend requires BackendProvider");
-  return context;
 }

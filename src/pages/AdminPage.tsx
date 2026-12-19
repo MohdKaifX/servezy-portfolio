@@ -523,11 +523,9 @@ export function AdminMenu() {
   }, [editingKey]);
 
   useEffect(() => {
-    if (!photo) return;
-    const url = URL.createObjectURL(photo);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   function selectPhoto(file: File | undefined) {
     setPhoto(undefined);
@@ -538,6 +536,7 @@ export function AdminMenu() {
       return;
     }
     setPhoto(file);
+    if (file) setPreview(URL.createObjectURL(file));
     setMessage("");
   }
   const [busy, setBusy] = useState(false);
